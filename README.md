@@ -67,6 +67,21 @@ var DATA = DAILY.concat(LINKS)
 
 页面本身是纯静态单文件，扔到任何静态托管（GitHub Pages、Cloudflare Pages、Vercel、自己的 nginx）都能跑。原作者用的是 `lark-cli apps +deploy`，换成自己的发布方式即可，脚本里对应的发布函数单独替换就行。
 
+## 云端自动更新（GitHub Actions）
+
+仓库自带 `.github/workflows/update.yml`，每小时第 5 分钟自动跑一次：
+
+1. `SKIP_DEPLOY=1 python3 update_fuili.py` 只重写 `福利雷达.html`，不调用任何发布接口
+2. 有变化就自动 commit 并 push（提交人是 `fuli-radar-bot`）
+
+也就是说**不需要自己的服务器**，仓库里的页面就会自己每小时刷新。想立刻跑一次，去 Actions 页点 `Run workflow`。
+
+`SKIP_DEPLOY=1` 这个开关就是给这种「只更新文件、不发布」的场景用的；不带这个环境变量时脚本会照原样调 `lark-cli` 发布。
+
+## 想让页面直接可访问
+
+Settings → Pages → Source 选 `Deploy from a branch` → 分支 `main`、目录 `/ (root)`，保存后访问 `https://<用户名>.github.io/fuli-radar/福利雷达.html`。注意仓库是公开的，页面就等于公开，密码门只是 `SITE_PW` 那一道。
+
 ## License
 
 MIT

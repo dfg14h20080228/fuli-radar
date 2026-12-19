@@ -338,7 +338,12 @@ def main():
         return '%s%s%s%s · 抓取整理 %s（北京时间）' % (m.group(1), m.group(2), m.group(3), span, _now)
     html2 = re.sub(r'(共 )(\d+)( 个源)(<span id="deadFoot"></span>)? · 抓取整理[^<]*', _foot, html2, count=1)
     open(HTML, 'w', encoding='utf-8').write(html2)
-    log('HTML 已更新，开始发布…')
+    log('HTML 已更新')
+
+    # SKIP_DEPLOY=1 时只重写本地 HTML（用于 GitHub Actions 或本地预览），不调用发布接口
+    if os.environ.get('SKIP_DEPLOY') == '1':
+        log('SKIP_DEPLOY=1，跳过发布，只更新本地文件')
+        return 0
 
     r = subprocess.run(['lark-cli', 'apps', '+deploy', '--file-path', './福利雷达.html',
                         '--app-id', APP_ID], cwd=BASE, capture_output=True, text=True, timeout=180)
