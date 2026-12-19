@@ -1,0 +1,6 @@
+__pycache__/
+*.pyc
+*.log
+*.bak*
+node_modules/
+.DS_Store

@@ -1,0 +1,1482 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#ff5a3c">
+<title>福利雷达 · 手机版</title>
+<style>
+  :root{
+    --accent:#ff5a3c; --ink:#14161a; --ink2:#5b6270; --line:#e9ebef;
+    --card:#fff; --bg:#f5f6f8;
+  }
+  *{box-sizing:border-box; -webkit-tap-highlight-color:transparent;}
+  html,body{margin:0; padding:0;}
+  body{
+    background:var(--bg); color:var(--ink); font-size:15px; line-height:1.5;
+    font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans SC","Microsoft YaHei",sans-serif;
+    padding-bottom:26px;
+  }
+  header{
+    position:sticky; top:0; z-index:30;
+    background:linear-gradient(160deg,#ff6a45,#ff3f2e); color:#fff;
+    padding:15px 18px 13px; border-radius:0 0 18px 18px;
+    box-shadow:0 6px 18px rgba(255,80,50,.22);
+  }
+  .hd-top{display:flex; align-items:center; justify-content:space-between; gap:10px;}
+  .hd-title{display:flex; align-items:center; gap:8px; font-size:19px; font-weight:700; letter-spacing:.5px;}
+  .hd-title i{width:8px; height:8px; border-radius:50%; background:#fff; box-shadow:0 0 0 4px rgba(255,255,255,.25); display:inline-block;}
+  .hd-time{font-size:12px; opacity:.92;}
+  body.dark{
+    --bg:#12141a; --card:#1c2029; --ink:#e8eaf0; --ink2:#a0a7b5; --line:#2b303b;
+    background:#12141a;
+  }
+  body.dark .chip{background:#1c2029; color:#a0a7b5;}
+  body.dark .chip.on{background:#ff5a3c; color:#fff; border-color:#ff5a3c;}
+  body.dark .search, body.dark .only, body.dark .more{background:#1c2029; color:#a0a7b5;}
+  body.dark .only.on{background:#ff5a3c; color:#fff; border-color:#ff5a3c;}
+  body.dark .card .meta{color:#7d8494;}
+  body.dark .tip{background:#1c2029;}
+  body.dark .star{color:#4a5160;}
+  body.dark .empty{color:#6b7280;}
+  body.dark footer{color:#666e7d;}
+  body.big{font-size:17px;}
+  body.big .name{font-size:17.5px;}
+  body.big .sub{font-size:14.5px;}
+  body.big .meta{font-size:13px;}
+  body.big .go{font-size:13.5px; padding:8px 14px;}
+  .hd-tool{background:rgba(255,255,255,.22); color:#fff; border:0; border-radius:10px; padding:6px 9px;
+    font-size:12px; font-weight:700; font-family:inherit; cursor:pointer;}
+  .hd-sub{margin-top:6px; font-size:12.5px; opacity:.93;}
+  .chips{
+    display:flex; gap:8px; overflow-x:auto; padding:12px 16px 8px; scrollbar-width:none;
+    background:var(--bg); position:sticky; top:0; z-index:20;
+  }
+  .chips::-webkit-scrollbar{display:none;}
+  .chip{
+    flex:0 0 auto; border:1px solid var(--line); background:#fff; color:var(--ink2);
+    padding:7px 13px; border-radius:999px; font-size:13.5px; font-weight:600;
+    display:flex; align-items:center; gap:6px; cursor:pointer;
+  }
+  .chip em{font-style:normal; font-size:11.5px; color:#9aa1ad; font-weight:600;}
+  .chip.on{background:var(--ink); color:#fff; border-color:var(--ink);}
+  .chip.on em{color:rgba(255,255,255,.72);}
+  .star{position:absolute; top:10px; right:12px; font-size:17px; line-height:1; color:#d7dbe2;
+    background:none; border:0; padding:2px; cursor:pointer; font-family:inherit;}
+  .star.on{color:#ffb200;}
+  .card{position:relative;}
+  .grp{margin:6px 16px 8px; font-size:13px; font-weight:700; color:#8b92a0; letter-spacing:.5px;
+    display:flex; align-items:center; gap:8px;}
+  .grp b{font-weight:700; color:#ff3f2e;}
+  .more{display:block; width:calc(100% - 32px); margin:14px 16px 0; height:44px; border-radius:12px;
+    border:1px dashed #d5d9e0; background:#fff; color:#5b6270; font-size:14px; font-weight:600; font-family:inherit; cursor:pointer;}
+  .more[hidden]{display:none;}
+  .share{background:rgba(255,255,255,.22); color:#fff; border:0; border-radius:10px; padding:6px 10px;
+    font-size:12px; font-weight:600; font-family:inherit; cursor:pointer;}
+  .tip.collapsed .tip-body{display:none;}
+  .tip-head{cursor:pointer;}
+  .admin{display:none; position:fixed; inset:0; z-index:9998; background:#f5f6f8; overflow-y:auto;}
+  .admin.show{display:block;}
+  .ad-top{position:sticky; top:0; background:#14161a; color:#fff; padding:14px 16px;
+    display:flex; align-items:center; justify-content:space-between; font-size:16px; font-weight:700;}
+  .ad-top span{cursor:pointer; font-size:13.5px; font-weight:600; opacity:.8;}
+  .ad-body{padding:14px 16px 40px;}
+  .ad-card{background:#fff; border:1px solid var(--line); border-radius:14px; padding:14px; margin-bottom:12px;}
+  .ad-card h3{margin:0 0 10px; font-size:14.5px;}
+  .ad-in{margin-bottom:9px;}
+  .ad-in label{display:block; font-size:12px; color:#8b92a0; margin-bottom:4px;}
+  .ad-in input, .ad-in select, .ad-in textarea{width:100%; border:1px solid var(--line); border-radius:10px;
+    height:40px; padding:0 10px; font-size:14px; font-family:inherit; outline:0;}
+  .ad-in textarea{height:74px; padding:8px 10px; line-height:1.5;}
+  .ad-btn{width:100%; height:42px; border:0; border-radius:11px; background:#ff3f2e; color:#fff;
+    font-size:14.5px; font-weight:700; font-family:inherit; cursor:pointer;}
+  .ad-btn2{background:#fff; color:#14161a; border:1px solid var(--line);}
+  .ad-row{display:flex; align-items:center; justify-content:space-between; gap:10px;
+    padding:9px 0; border-bottom:1px dashed var(--line); font-size:13px;}
+  .ad-row b{font-weight:650;}
+  .ad-row em{font-style:normal; color:#8b92a0; font-size:12px;}
+  .ad-del{flex:0 0 auto; font-size:12px; color:#e0392b; border:1px solid #f3c9c4; background:#fff;
+    border-radius:8px; padding:5px 9px; font-family:inherit; cursor:pointer;}
+  .ad-note{font-size:12px; color:#8b92a0; line-height:1.7; margin:6px 0 0;}
+  .adm-entry{display:block; text-align:center; margin:14px 0 0; font-size:12.5px; color:#8b92a0;
+    text-decoration:underline;}
+  #gate{
+    position:fixed; inset:0; z-index:9999; display:flex; align-items:center; justify-content:center;
+    background:linear-gradient(160deg,#ff6a45,#ff3f2e); padding:24px;
+  }
+  #gate .box{background:#fff; border-radius:18px; padding:26px 22px; width:100%; max-width:340px;
+    box-shadow:0 18px 40px rgba(0,0,0,.18); text-align:center;}
+  #gate h2{margin:0 0 6px; font-size:19px; color:#14161a;}
+  #gate p{margin:0 0 18px; font-size:13px; color:#5b6270; line-height:1.6;}
+  #gate input{width:100%; height:46px; border:1px solid #e9ebef; border-radius:12px; padding:0 14px;
+    font-size:16px; letter-spacing:2px; text-align:center; outline:0; font-family:inherit;}
+  #gate input:focus{border-color:#ff5a3c;}
+  #gate button{width:100%; height:46px; margin-top:12px; border:0; border-radius:12px; background:#ff3f2e;
+    color:#fff; font-size:15.5px; font-weight:700; font-family:inherit; cursor:pointer;}
+  #gate .err{height:18px; margin-top:10px; font-size:12.5px; color:#e0392b;}
+  .tools{display:flex; gap:8px; padding:0 16px 10px; align-items:center;}
+  .search{
+    flex:1 1 auto; display:flex; align-items:center; gap:8px; background:#fff;
+    border:1px solid var(--line); border-radius:12px; padding:0 12px; height:40px;
+  }
+  .search input{
+    flex:1; border:0; outline:0; background:transparent; font-size:14px; color:var(--ink);
+    font-family:inherit; min-width:0;
+  }
+  .search input::placeholder{color:#a6acb8;}
+  .search i{font-style:normal; font-size:14px; color:#a6acb8;}
+  .only{
+    flex:0 0 auto; height:40px; padding:0 13px; border-radius:12px; font-size:13px; font-weight:700;
+    border:1px solid var(--line); background:#fff; color:var(--ink2); font-family:inherit; cursor:pointer;
+  }
+  .only.on{background:var(--ink); color:#fff; border-color:var(--ink);}
+  .hit{padding:2px 16px 8px; font-size:12px; color:#8b92a0;}
+  section{padding:0 16px;}
+  .card{
+    background:var(--card); border:1px solid var(--line); border-radius:16px;
+    padding:13px 14px 11px; margin-bottom:10px; box-shadow:0 1px 2px rgba(20,22,26,.03);
+  }
+  .tag{display:inline-block; font-size:11.5px; font-weight:700; padding:3px 8px; border-radius:7px;}
+  .t-game{background:#fff0ed; color:#f04b2c;}
+  .t-deal{background:#eafaf0; color:#1f9d55;}
+  .t-oss{background:#ecf3ff; color:#2f7cf6;}
+  .t-news{background:#f3eeff; color:#7a4de8;}
+  .t-soft{background:#fff6e6; color:#c47f00;}
+  .t-ai{background:#e9f7ff; color:#0b81b8;}
+  .t-cloud{background:#f1f0ff; color:#5b4bd6;}
+  .t-android{background:#eafbf6; color:#0f9b78;}
+  .t-study{background:#fff1f6; color:#c53d74;}
+  .t-auto{background:#f1f3f5; color:#4a5563;}
+  .t-asset{background:#eef7ea; color:#4b8f26;}
+  .t-mp{background:#eaf7ee; color:#1e8a4a;}
+  .t-sns{background:#f6eef1; color:#a63a5c;}
+  .t-net{background:#eef7fb; color:#166a8c;}
+  .t-svc{background:#f1f6ea; color:#557a26;}
+  .t-ccert{background:#eef4ee; color:#2f6b3f;}
+  .t-tool{background:#eef2fb; color:#2e4a9c;}
+  .t-acct{background:#f7f0e8; color:#8a5a1e;}
+  .t-try{background:#fff1ec; color:#c2412a;}
+  .t-kid{background:#fff0f6; color:#c03a72;}
+  .t-cert{background:#f0f2ff; color:#4a4fc0;}
+  .t-car{background:#f4f1e8; color:#7c6a33;}
+  .t-price{background:#fff5e6; color:#b06a00;}
+  .t-repair{background:#eceff1; color:#41525f;}
+  .t-health{background:#e9f7f4; color:#0f7d6c;}
+  .t-local{background:#fdeef0; color:#bd3546;}
+  .t-pc{background:#eef1f7; color:#3c4a6b;}
+  .t-cad{background:#eaf4f7; color:#16697a;}
+  .t-video{background:#ffeef3; color:#c62b60;}
+  .t-file{background:#e9f4ff; color:#1867b8;}
+  .t-shop{background:#eef3e7; color:#4a7a1f;}
+  .t-gov{background:#eaf1fb; color:#2b5fa8;}
+  .t-used{background:#f6eefa; color:#8a4bb0;}
+  .t-law{background:#fbecec; color:#b33636;}
+  .t-job{background:#fff2e6; color:#cc6a1a;}
+  .t-data{background:#e6f7f0; color:#0f8f6a;}
+  .t-home{background:#eaeff6; color:#3a5b83;}
+  .t-vip{background:#fdf3d9; color:#9c7a1f;}
+  .t-media{background:#fdeef7; color:#c2367f;}
+  .t-alt{background:#e8f2ff; color:#1c63c9;}
+  .name{display:block; margin-top:8px; font-size:15.5px; font-weight:650; line-height:1.35;}
+  .sub{display:block; margin-top:4px; font-size:13px; color:var(--ink2);}
+  .foot{
+    display:flex; align-items:center; justify-content:space-between; gap:10px;
+    margin-top:10px; padding-top:9px; border-top:1px dashed var(--line);
+  }
+  .meta{font-size:12px; color:#8b92a0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;}
+  .go{
+    flex:0 0 auto; font-size:12.5px; font-weight:700; color:#fff; background:var(--accent);
+    padding:6px 12px; border-radius:9px; text-decoration:none; display:inline-block;
+  }
+  .tip{
+    margin:18px 16px 0; background:#fff; border:1px solid var(--line); border-radius:14px;
+    padding:12px 14px; font-size:12.5px; color:var(--ink2); line-height:1.75;
+  }
+  .tip b{color:var(--ink);}
+  footer{text-align:center; font-size:11.5px; color:#a3a9b5; margin:18px 16px 0; line-height:1.8;}
+  .empty{display:none; padding:50px 16px; text-align:center; color:#9aa1ad; font-size:14px;}
+
+.ck{background:var(--card);border:1px solid var(--line);border-radius:14px;margin:10px 0 14px;overflow:hidden}
+.ck-h{display:flex;align-items:center;justify-content:space-between;padding:12px 14px;font-weight:700;font-size:15px;cursor:pointer}
+.ck-h em{font-style:normal;font-weight:600;color:var(--dim);font-size:12px}
+.ck-bar{height:3px;background:var(--line)}
+.ck-bar i{display:block;height:100%;width:0;background:#22c55e;transition:width .3s}
+.ck-body{padding:4px 6px 8px}
+.ck-row{display:flex;align-items:center;gap:10px;padding:9px 8px;border-radius:10px}
+.ck-row:active{background:rgba(120,120,120,.10)}
+.ck-dot{width:20px;height:20px;flex:0 0 20px;border-radius:50%;border:1.5px solid var(--line);display:flex;align-items:center;justify-content:center;font-size:12px;color:#fff}
+.ck-row.on .ck-dot{background:#22c55e;border-color:#22c55e}
+.ck-t{flex:1;font-size:14px;min-width:0}
+.ck-row.on .ck-t{color:var(--dim);text-decoration:line-through}
+.ck-a{font-size:12px;color:#2563eb;text-decoration:none;flex:0 0 auto}
+
+.card.dead{opacity:.5}
+.card.dead .name{text-decoration:line-through}
+.deadflag{display:inline-block;margin-left:6px;font-size:11px;color:#b45309;background:#fef3c7;border-radius:6px;padding:1px 5px}
+
+  .srcx{background:var(--card);border-radius:14px;padding:10px 12px;margin:10px 0 6px;box-shadow:0 1px 2px rgba(0,0,0,.05)}
+  .srcx-h{font-size:12px;font-weight:600;opacity:.85;margin-bottom:8px;display:flex;justify-content:space-between;align-items:center}
+  .srcx-h em{font-style:normal;font-weight:400;opacity:.6;font-size:11px}
+  .srcx-g{display:flex;flex-wrap:wrap;gap:6px}
+  .sc{border:1px solid var(--line,#e6e6e6);background:transparent;border-radius:999px;padding:5px 9px;font-size:12px;line-height:1;cursor:pointer;display:inline-flex;align-items:center;gap:5px;font-family:inherit;color:inherit}
+  .sc b{font-weight:700;color:#0a8f4b}
+  .sc.off{opacity:.45}
+  .sc.off b{color:#999}
+  .sc:active{transform:scale(.97)}
+</style>
+</head>
+<body>
+
+<div class="admin" id="admin">
+  <div class="ad-top">管理页面 <span id="adClose">关闭</span></div>
+  <div class="ad-body">
+
+    <div class="ad-card">
+      <h3>添加一条新源</h3>
+      <div class="ad-in"><label>频道</label><select id="adCat"></select></div>
+      <div class="ad-in"><label>名称</label><input id="adTitle" placeholder="比如：本地水电接单群"></div>
+      <div class="ad-in"><label>一句话说明</label><input id="adSub" placeholder="这个站能干什么，说人话"></div>
+      <div class="ad-in"><label>链接</label><input id="adUrl" placeholder="https://" inputmode="url"></div>
+      <div class="ad-in"><label>网络情况</label>
+        <select id="adMeta">
+          <option>国内直连</option><option>国内可访问</option><option>需梯子</option><option>需App</option><option>需App注册</option>
+        </select>
+      </div>
+      <button class="ad-btn" id="adAdd">加进去</button>
+      <p class="ad-note">加完后立刻出现在本机页面。想让所有人都看到，点下面「导出改动」把结果发给我，我合并到线上版本。</p>
+    </div>
+
+    <div class="ad-card">
+      <h3>我加的 / 我隐藏的</h3>
+      <div id="adList"><p class="ad-note">还没有改动。</p></div>
+    </div>
+
+    <div class="ad-card">
+      <h3>把这批改动同步到线上</h3>
+      <div class="ad-in"><label>改动内容（复制这段发给我）</label><textarea id="adOut" readonly></textarea></div>
+      <button class="ad-btn ad-btn2" id="adCopy">复制这段</button>
+      <button class="ad-btn ad-btn2" id="adReset" style="margin-top:9px; color:#e0392b;">清空我的改动</button>
+      <p class="ad-note">说明：这个页面是纯网页，没有服务器数据库，所以手机上的改动只保存在本机浏览器里。要让所有人看到，把这段 JSON 发我，我合并发布，链接不变。</p>
+    </div>
+
+  </div>
+</div>
+
+<div id="gate">
+  <div class="box">
+    <h2>福利雷达</h2>
+    <p>请输入访问密码</p>
+    <input id="pw" type="password" inputmode="numeric" autocomplete="off" placeholder="密码">
+    <button id="pwgo">进入</button>
+    <div class="err" id="pwerr"></div>
+  </div>
+</div>
+
+<header>
+  <div class="hd-top">
+    <div class="hd-title"><i></i><span>福利雷达</span></div>
+    <div style="display:flex; align-items:center; gap:6px;">
+      <button class="hd-tool" id="bigBtn">Aa</button>
+      <button class="hd-tool" id="darkBtn">☾</button>
+      <button class="share" id="shareBtn">分享</button>
+      <div class="hd-time">12/19 08:18 更新</div>
+    </div>
+  </div>
+  <div class="hd-sub" id="hSub">严格只收零元能拿到的 · 要花钱才优惠的一律不收</div>
+</header>
+
+<div class="chips" id="chips"></div>
+
+<div class="tools">
+  <div class="search"><i>🔍</i><input id="q" type="search" placeholder="搜：电工 / 话费 / 剪辑 / 图集 / 领券" autocomplete="off"></div>
+  <button class="only" id="realBtn">只看真免费</button>
+  <button class="only" id="deadBtn">隐藏失效</button>
+  <button class="only" id="only">只看直连</button>
+</div>
+<div class="hit" id="hit"></div>
+
+<main id="list"></main>
+<button class="more" id="moreBtn" hidden>展开更多</button>
+<div class="empty" id="empty">这个频道今天还没有内容</div>
+
+<div class="tip collapsed" id="tipBox">
+  <div class="tip-head" id="tipHead"><b>怎么看这个页面（点开看说明）</b> ▾</div>
+  <div class="tip-body">
+  <b>这页的「免费」分三种，看清楚再点：</b>①<b>真 0 元立领</b>：试用品、喜加一、免费额度、开源软件、免费授权，点进去不花一分钱；②<b>0 元能用但有限额</b>：标了「免费额度 / 免费版 / 免费积分」的，日常够用，超额才收费；③<b>要先花钱才省</b>：积分商城、满减券这类，是拿你已花的钱返点，不算白拿，已单独标注。<br><b>怎么用：</b>点右上角「⋯」→「添加到主屏幕」，以后像 App 一样一键打开；找东西直接在搜索框打关键词（电工、话费、图集、剪辑都能搜）。<br>
+  <b>两类条目：</b>带具体文件名的是今天能直接下的（安装包/源码包）；写「直达」的是每天都有新内容的入口站，点进去按最新排序看。<br>
+  <b>网络：</b>标「需梯子」的要能出国的网络，标「国内直连」的直接打开。<br>
+  <b>自动更新：</b>页面每小时自动抓一次最新内容（游戏限免、新开源、资讯），顶部那个时间就是这次抓取的时间。<br>
+  <b>公众号怎么用：</b>微信里没有网页链接能直达某个号，最稳的办法是打开微信「搜一搜」，把频道里那些关键词打进去，挑粉丝多的关注两三个，之后它会天天推给你。
+  <b>领实物注意：</b>正规试用平台不收押金、不要你垫付邮费；凡是要先交钱、先充值的「免费领」，一律别点。众测类要写测评报告，报名前看清要求。
+  <b>关于「破解」：</b>故意不收录破解站和破解包——这类包里塞木马、挖矿程序、盗号脚本的最多，装在不干活的电脑上更亏。想省钱就走「电脑软件」「画图设计」两个频道，里面 50 多个是免费或开源的：LibreOffice 顶 Office、GIMP 顶 PS、LibreCAD/FreeCAD 顶 CAD、DaVinci Resolve 免费版顶剪辑软件，全是官方正版，功能一点不少。
+  </div>
+</div>
+
+<footer>
+  共 602 个源<span id="deadFoot"></span> · 抓取整理 2026-12-19 08:18（北京时间）<br>
+  今日数据源：Epic 商店、GamerPower、GitHub、少数派、IT之家
+</footer>
+<a class="adm-entry" id="admEntry">⚙ 管理这个页面</a>
+
+<script>
+/* ===== cat：game 游戏 / deal 羊毛 / soft 软件 / ai 额度 / cloud 云主机 / android 安卓 / study 学习 / auto 自动化 / oss 新开源 / news 资讯 ===== */
+/* ===== 访问密码 ===== */
+// 访问密码：改成你自己的，或留空表示不加密码门
+var SITE_PW = 'changeme';
+var GATE_KEY = 'fl_pw_ok';
+function gateCheck(){
+  var el = document.getElementById('gate');
+  if(!el) return;
+  var ok = false;
+  try{ ok = (localStorage.getItem(GATE_KEY) === '1'); }catch(e){}
+  if(ok){ el.parentNode.removeChild(el); }
+}
+function gateTry(){
+  var v = document.getElementById('pw').value.replace(/\s/g,'');
+  if(v === SITE_PW){
+    try{ localStorage.setItem(GATE_KEY,'1'); }catch(e){}
+    var el = document.getElementById('gate');
+    if(el) el.parentNode.removeChild(el);
+  }else{
+    document.getElementById('pwerr').textContent = '密码不对，再试一次';
+    document.getElementById('pw').value = '';
+  }
+}
+(function(){
+  var b = document.getElementById('pwgo'), i = document.getElementById('pw');
+  if(b){
+    b.addEventListener('click', gateTry);
+    i.addEventListener('keydown', function(e){ if(e.key === 'Enter') gateTry(); });
+  }
+  gateCheck();
+})();
+
+/* ===== 收藏 ===== */
+var FAV_KEY = 'fl_fav_v1';
+var favs = [];
+try{ var fr = localStorage.getItem(FAV_KEY); if(fr) favs = JSON.parse(fr) || []; }catch(e){}
+function favHas(u){ return favs.indexOf(u) >= 0; }
+function favSave(){ try{ localStorage.setItem(FAV_KEY, JSON.stringify(favs)); }catch(e){} }
+
+/* ===== 管理模式：本机增删条目 ===== */
+var ADM_KEY = 'fl_admin_v1';
+var adm = {add: [], del: []};
+try{
+  var raw = localStorage.getItem(ADM_KEY);
+  if(raw){ var o = JSON.parse(raw); if(o && o.add) adm = {add: o.add || [], del: o.del || []}; }
+}catch(e){}
+
+function admSave(){
+  try{ localStorage.setItem(ADM_KEY, JSON.stringify(adm)); }catch(e){}
+}
+
+function favData(){
+  var out = [], i, d, ALL = rawData();
+  for(i = 0; i < ALL.length; i++){
+    d = ALL[i];
+    if(favHas(d.url)) out.push(d);
+  }
+  return out;
+}
+function rawData(){
+  var out = [], i, d;
+  for(i = 0; i < adm.del.length; i++){ }
+  var delMap = {};
+  for(i = 0; i < adm.del.length; i++){ delMap[adm.del[i]] = 1; }
+  for(i = 0; i < DATA.length; i++){
+    d = DATA[i];
+    if(!d || !d.url) continue;          /* 兜底：数组里万一有空位也不让整页崩 */
+    if(delMap[d.url]) continue;
+    out.push(d);
+  }
+  for(i = 0; i < adm.add.length; i++){ out.push(adm.add[i]); }
+  return out;
+}
+function todayData(){
+  var out = [], i, d, ALL = rawData();
+  for(i = 0; i < ALL.length; i++){
+    d = ALL[i];
+    if(!d || !d.url) continue;
+    if(d.kind === '今日') out.push(d);
+  }
+  return out;
+}
+function dataAll(){
+  if(current === 'fav') return favData();
+  if(current === 'today') return todayData();
+  return rawData();
+}
+
+function admRefresh(){
+  var box = document.getElementById('adList');
+  if(!box) return;
+  var html = '', i, a;
+  if(!adm.add.length && !adm.del.length){
+    box.innerHTML = '<p class="ad-note">还没有改动。</p>';
+  }else{
+    for(i = 0; i < adm.add.length; i++){
+      a = adm.add[i];
+      html += '<div class="ad-row"><div><b>' + a.title + '</b><br><em>' + (a.tag || '自加') + ' · ' + a.meta + '</em></div>'
+            + '<button class="ad-del" data-i="' + i + '" data-t="add">删</button></div>';
+    }
+    for(i = 0; i < adm.del.length; i++){
+      html += '<div class="ad-row"><div><b>已隐藏</b><br><em>' + adm.del[i] + '</em></div>'
+            + '<button class="ad-del" data-i="' + i + '" data-t="del">恢复</button></div>';
+    }
+    box.innerHTML = html;
+  }
+  var out = document.getElementById('adOut');
+  if(out) out.value = JSON.stringify(adm, null, 1);
+  renderChips();
+  renderList();
+}
+
+function admOpen(){
+  var sel = document.getElementById('adCat');
+  if(sel && !sel.options.length){
+    var i, opt;
+    for(i = 0; i < CATS.length; i++){
+      if(CATS[i].id === 'all') continue;
+      opt = document.createElement('option');
+      opt.value = CATS[i].id; opt.textContent = CATS[i].label;
+      sel.appendChild(opt);
+    }
+  }
+  document.getElementById('admin').classList.add('show');
+  admRefresh();
+}
+function admClose(){
+  document.getElementById('admin').classList.remove('show');
+}
+function admAdd(){
+  var cat = document.getElementById('adCat').value;
+  var title = document.getElementById('adTitle').value.trim();
+  var sub = document.getElementById('adSub').value.trim();
+  var url = document.getElementById('adUrl').value.trim();
+  var meta = document.getElementById('adMeta').value;
+  if(!title || !url){ alert('名称和链接要填'); return; }
+  if(!/^https?:\/\//i.test(url)) url = 'https://' + url;
+  adm.add.unshift({cat: cat, kind: '入口', tag: '自加', title: title, sub: sub || '自己加的一条', meta: meta, url: url});
+  admSave(); admRefresh();
+  document.getElementById('adTitle').value = '';
+  document.getElementById('adSub').value = '';
+  document.getElementById('adUrl').value = '';
+  alert('加好了，本机已经能看到');
+}
+
+/* >>>DAILY_START（每小时由脚本重写，不要手改这一段） */
+var DAILY = [
+  {cat:'game', kind:'今日', tag:'喜加一', title:'Vampire Party (Steam)', sub:'免费领：原价 $1.99 · 截止 12-20 · PC / Steam', meta:'PC, Steam', url:'https://www.gamerpower.com/open/vampire-party-steam-giveaway'},
+  {cat:'game', kind:'今日', tag:'喜加一', title:'PlateUp! (Epic Games)', sub:'免费领：原价 $19.99 · 截止 12-19 · PC / Epic Games Store', meta:'PC, Epic Games Store', url:'https://www.gamerpower.com/open/plateup-epic-games-giveaway'},
+  {cat:'game', kind:'今日', tag:'喜加一', title:'Circle Empires (GOG)', sub:'免费领：原价 $8.99 · 截止 12-21 · PC / GOG', meta:'PC, GOG', url:'https://www.gamerpower.com/open/circle-empires-gog-giveaway'},
+  {cat:'game', kind:'今日', tag:'喜加一', title:'Breathedge (Steam) Key', sub:'免费领：原价 $24.99 · 截止 12-19 · PC / Steam', meta:'PC, Steam', url:'https://www.gamerpower.com/open/breathedge-steam-key-giveaway'},
+  {cat:'game', kind:'今日', tag:'喜加一', title:'Courier of the Dead (Epic Games)', sub:'免费领：原价 $6.99 · 截止 01-03 · PC / Epic Games Store', meta:'PC, Epic Games Store', url:'https://www.gamerpower.com/open/courier-of-the-dead-epic-games-giveaway'},
+  {cat:'game', kind:'今日', tag:'今日限免', title:'PlateUp!', sub:'Epic 本周限免，免费，领了永久入库', meta:'Epic · 本周内领', url:'https://store.epicgames.com/zh-CN/p/plateup-a99631'},
+  {cat:'game', kind:'今日', tag:'即将解锁', title:'Epic 神秘游戏（第 4 款）', sub:'Epic 已排上档期，免费，开领当天直接入库', meta:'Epic · 即将开始', url:'https://store.epicgames.com/zh-CN/free-games'},
+  {cat:'oss', kind:'今日', tag:'电脑', title:'freefall ★30599', sub:'今天刚建的开源项目，作者只写了英文说明：The 1 open-source alternative to OpenAI Skydive. T', meta:'Freefall-windows-x64.msi · 29.5 MB', url:'https://gh-proxy.com/https://github.com/walidboulanouar/freefall/releases/download/v0.3.0/Freefall-windows-x64.msi'},
+  {cat:'oss', kind:'今日', tag:'源码包', title:'rattle ★8213', sub:'暂无简介，可能是还没写完的项目', meta:'GitHub 源码压缩包', url:'https://gh-proxy.com/https://github.com/anthropics/rattle/archive/HEAD.zip'},
+  {cat:'oss', kind:'今日', tag:'电脑', title:'opensky ★5678', sub:'今天刚建的开源项目，作者只写了英文说明：The best open-source alternative to OpenAI Skydive', meta:'Opensky-0.9.2-win-x64-Setup.exe · 178.5 MB', url:'https://gh-proxy.com/https://github.com/saadkamal/opensky/releases/download/v0.9.2/Opensky-0.9.2-win-x64-Setup.exe'},
+  {cat:'oss', kind:'今日', tag:'压缩包', title:'DeskDive ★3294', sub:'今天刚建的开源项目，作者只写了英文说明：Open-source ~17 MB Rust alternative to OpenAI Skyd', meta:'deskdive-x86_64-pc-windows-msvc.zip · 5.5 MB', url:'https://gh-proxy.com/https://github.com/lymvista/DeskDive/releases/download/v0.3.0/deskdive-x86_64-pc-windows-msvc.zip'},
+  {cat:'oss', kind:'今日', tag:'源码包', title:'blood ★2489', sub:'今天刚建的开源项目，作者只写了英文说明：A safe systems programming language with zero unsa', meta:'GitHub 源码压缩包', url:'https://gh-proxy.com/https://github.com/anomalyco/blood/archive/HEAD.zip'},
+  {cat:'oss', kind:'今日', tag:'源码包', title:'NoModem ★2334', sub:'今天刚建的开源项目，作者只写了英文说明：LTE on a $5 ESP32-S3: no modem chip, no SIM card.', meta:'GitHub 源码压缩包', url:'https://gh-proxy.com/https://github.com/jonathanmuller/NoModem/archive/HEAD.zip'},
+  {cat:'news', kind:'今日', tag:'少数派', title:'本周看什么 | 最近值得一看的 9 部作品', sub:'少数派 最新', meta:'08:18 更新', url:'https://sspai.com/post/120995'},
+  {cat:'news', kind:'今日', tag:'少数派', title:'具透 Plus：近期你可能感兴趣的小众硬件和外设', sub:'少数派 最新', meta:'08:18 更新', url:'https://sspai.com/prime/story/inside-release-notes-261218'},
+  {cat:'news', kind:'今日', tag:'少数派', title:'受够了在隐私和手感之间做选择，我自己做了款 iOS 输入法：Lokey', sub:'少数派 最新', meta:'08:18 更新', url:'https://sspai.com/post/119798'},
+  {cat:'news', kind:'今日', tag:'IT之家', title:'三星 16 英寸 Googlebook 安卓笔记本曝光，额定 60.6Wh 电池', sub:'IT之家 最新', meta:'08:18 更新', url:'https://www.ithome.com/1/044/368.htm'},
+  {cat:'news', kind:'今日', tag:'IT之家', title:'会计发票管理平台 FreshBooks 遭黑客入侵，公司临时关闭云端系统及移动平台 App', sub:'IT之家 最新', meta:'08:18 更新', url:'https://www.ithome.com/1/044/367.htm'},
+  {cat:'news', kind:'今日', tag:'IT之家', title:'多伦多大学提醒教职工：应对潜在网络攻击，需做好随时离线办公的准备', sub:'IT之家 最新', meta:'08:18 更新', url:'https://www.ithome.com/1/044/366.htm'},
+  {cat:'news', kind:'今日', tag:'Solidot', title:'思科 CVSS 10.0 防火墙高危漏洞正被利用', sub:'Solidot 最新', meta:'08:18 更新', url:'https://www.solidot.org/story?sid=86209'},
+  {cat:'news', kind:'今日', tag:'Solidot', title:'苹果限制账号换区', sub:'Solidot 最新', meta:'08:18 更新', url:'https://www.solidot.org/story?sid=86208'},
+  {cat:'news', kind:'今日', tag:'Solidot', title:'Linux Mint 27 释出', sub:'Solidot 最新', meta:'08:18 更新', url:'https://www.solidot.org/story?sid=86207'},
+  {cat:'news', kind:'今日', tag:'量子位', title:'创造奇迹！腾势Z量产电车纽北圈速第一', sub:'量子位 最新', meta:'08:18 更新', url:'https://www.qbitai.com/2026/12/517984.html'},
+  {cat:'news', kind:'今日', tag:'量子位', title:'刚刚，MiniMax发布金融AI「终极考卷」，40位专家联手共创', sub:'量子位 最新', meta:'08:18 更新', url:'https://www.qbitai.com/2026/12/517972.html'},
+  {cat:'news', kind:'今日', tag:'爱范儿', title:'刚刚，Seedance 2.6 首发上线 LibTV！不卷特效卷「演技」，连「忍住不哭」都演活了', sub:'爱范儿 最新', meta:'08:18 更新', url:'https://www.ifanr.com/1702652?utm_source=rss&amp;utm_medium=rss&amp;utm_campaign'},
+  {cat:'news', kind:'今日', tag:'爱范儿', title:'地平线公布新一代旗舰智驾芯片征程 7P，下一代 HSD 冲击千公里一次接管', sub:'爱范儿 最新', meta:'08:18 更新', url:'https://www.ifanr.com/1702630?utm_source=rss&amp;utm_medium=rss&amp;utm_campaign'},
+  {cat:'news', kind:'今日', tag:'爱范儿', title:'AI 助理帮我们做了很多，但让我们更自由了吗？｜2026 明日产品榜单年度对话', sub:'爱范儿 最新', meta:'08:18 更新', url:'https://www.ifanr.com/1702586?utm_source=rss&amp;utm_medium=rss&amp;utm_campaign'},
+  {cat:'news', kind:'今日', tag:'小众软件', title:'Immich v4 发布，开源、高性能自托管相册，GitHub 收获 122k 星', sub:'小众软件 最新', meta:'08:18 更新', url:'https://www.appinn.com/immich/'},
+  {cat:'news', kind:'今日', tag:'小众软件', title:'圣诞限免：免费获得 DearMob iPhone Manager，一键解决 iPhone 手机存储空间不足问题【Windows/Mac】', sub:'小众软件 最新', meta:'08:18 更新', url:'https://www.appinn.com/dearmob-iphone-manager-26/'},
+  {cat:'news', kind:'今日', tag:'蓝点网', title:'[下载] 免费虚拟机软件VMware Workstation Pro 26H2版发布 增加更多系统支持', sub:'蓝点网 最新', meta:'08:18 更新', url:'https://www.landian.news/download/156292.html'},
+  {cat:'news', kind:'今日', tag:'蓝点网', title:'编程软件OpenCode桌面版放弃Electron 基于Rust重构大幅度提高性能', sub:'蓝点网 最新', meta:'08:18 更新', url:'https://www.landian.news/archives/156158.html'},
+  {cat:'news', kind:'今日', tag:'软餐', title:'微软将后量子加密过渡目标提前至 2027 年底', sub:'软餐 最新', meta:'08:18 更新', url:'https://www.ruancan.com/p/356844.html'},
+  {cat:'news', kind:'今日', tag:'软餐', title:'微软称 Windows 11 明年 1 月将再降内存占用', sub:'软餐 最新', meta:'08:18 更新', url:'https://www.ruancan.com/p/356841.html'},
+  {cat:'news', kind:'今日', tag:'开源中国', title:'知语言（zhi）首发：从零自研全中文系统级编程语言，支持无限自举、裸机与多后端', sub:'开源中国 最新', meta:'08:18 更新', url:'https://www.oschina.net/news/504397'},
+  {cat:'news', kind:'今日', tag:'开源中国', title:'MDSS v0.5.0 发布：让 AI 照着内部后台，直接写出 Vue 与 AntD', sub:'开源中国 最新', meta:'08:18 更新', url:'https://www.oschina.net/news/504396'},
+  {cat:'news', kind:'今日', tag:'机核', title:'大众不喜欢，反而自己很喜欢的作品是？核市奇谭Vol.132', sub:'机核 最新', meta:'08:18 更新', url:'https://www.gcores.com/radios/223430'},
+  {cat:'news', kind:'今日', tag:'机核', title:'《007》新作正式公开，继续由IOI开发并发行', sub:'机核 最新', meta:'08:18 更新', url:'https://www.gcores.com/articles/223737'},
+  {cat:'news', kind:'今日', tag:'GitHub 博客', title:'Adding custom CodeQL queries to Code Scanning', sub:'GitHub 博客 最新', meta:'08:18 更新', url:'https://blog.github.com/security/adding-custom-codeql-queries-to-code-scanning/'},
+  {cat:'news', kind:'今日', tag:'GitHub 博客', title:'How GitHub Copilot Fusion picks a model, and other questions from GitHub Copilot Day', sub:'GitHub 博客 最新', meta:'08:18 更新', url:'https://blog.github.com/ai-and-ml/how-github-copilot-fusion-picks-a-model-and-other-questions-from-github-copilot-day/'},
+];
+/* >>>DAILY_END */
+
+/* >>>SRC_START */
+var SRCSTAT = [{s:'GamerPower 喜加一',n:5,c:'game',t:'08:18'},{s:'Epic 周免',n:2,c:'game',t:'08:18'},{s:'GitHub 新项目',n:6,c:'oss',t:'08:18'},{s:'少数派',n:3,c:'news',t:'08:18'},{s:'IT之家',n:3,c:'news',t:'08:18'},{s:'Solidot',n:3,c:'news',t:'08:18'},{s:'量子位',n:2,c:'news',t:'08:18'},{s:'爱范儿',n:3,c:'news',t:'08:18'},{s:'福利吧',n:0,c:'news',t:'08:18'},{s:'小众软件',n:2,c:'news',t:'08:18'},{s:'蓝点网',n:2,c:'news',t:'08:18'},{s:'软餐',n:2,c:'news',t:'08:18'},{s:'开源中国',n:2,c:'news',t:'08:18'},{s:'机核',n:2,c:'news',t:'08:18'},{s:'GitHub 博客',n:2,c:'news',t:'08:18'}];
+/* >>>SRC_END */
+
+var LINKS = [
+  {cat:'game', kind:'入口', tag:'聚合站', title:'GamerPower 全平台喜加一', sub:'一个页面看齐 Epic / Steam / GOG / itch.io / IndieGala 的限时免费，带截止日', meta:'每日更新', url:'https://www.gamerpower.com/'},
+  {cat:'game', kind:'入口', tag:'直达', title:'Steam 限时免费专区', sub:'价格 0 元 + 正在特卖，一眼看到白给的游戏和 DLC', meta:'store.steampowered.com', url:'https://store.steampowered.com/search/?maxprice=free&specials=1'},
+  {cat:'game', kind:'入口', tag:'直达', title:'SteamDB 免费包雷达', sub:'哪些游戏/付费包变成了 0 元，比商店首页还快一步', meta:'英文站', url:'https://steamdb.info/freepackages/'},
+  {cat:'game', kind:'入口', tag:'直达', title:'itch.io 免费游戏', sub:'独立游戏海洋，免费区每天都有新上架的小作品', meta:'itch.io', url:'https://itch.io/games/free'},
+  {cat:'game', kind:'入口', tag:'直达', title:'IndieGala 免费区', sub:'常年挂着一堆 0 元 Steam Key，领完直接激活', meta:'需梯子', url:'https://www.indiegala.com/store'},
+  {cat:'game', kind:'入口', tag:'直达', title:'TapTap 免费榜', sub:'手游圈的免费/开测游戏，国内能直接下', meta:'国内直连', url:'https://www.taptap.cn/'},
+  {cat:'game', kind:'入口', tag:'直达', title:'Reddit · FreeGameFindings', sub:'全球玩家一起盯梢，哪个平台白给第一时间发帖', meta:'英文社区', url:'https://www.reddit.com/r/FreeGameFindings/'},
+  {cat:'game', kind:'入口', tag:'直达', title:'其乐 Keylol', sub:'中文 Steam 社区，喜加一和限免讨论最集中', meta:'国内可访问', url:'https://keylol.com/'},
+  {cat:'deal', kind:'入口', tag:'★★★★★', title:'LINUX DO · 福利羊毛', sub:'国内最活跃的羊毛版块：免费额度、注册送、抽奖、限时白嫖', meta:'需梯子', url:'https://linux.do/c/36'},
+  {cat:'deal', kind:'入口', tag:'★★★★', title:'LINUX DO · 资源荟萃', sub:'比福利版更杂：教程、工具、资源合集，捡漏常在这', meta:'需梯子', url:'https://linux.do/c/14'},
+  {cat:'deal', kind:'入口', tag:'★★★★★', title:'V2EX · 免费赠送', sub:'免费送码、送账号、送邀请，帖子更新快、真实度高', meta:'需梯子', url:'https://www.v2ex.com/go/free'},
+  {cat:'deal', kind:'入口', tag:'论坛', title:'NodeSeek', sub:'主机圈 + 羊毛圈混居，抽奖送 VPS、送 API 额度很多', meta:'需梯子', url:'https://www.nodeseek.com/'},
+  {cat:'deal', kind:'入口', tag:'论坛', title:'赚客吧', sub:'老牌线报论坛，日结、返现、注册送这类最多', meta:'国内直连', url:'https://www.zuanke8.com/'},
+  {cat:'deal', kind:'入口', tag:'RSS', title:'福利吧 fuliba', sub:'老牌中文福利资讯站，软件、资源、活动线报', meta:'国内直连', url:'https://fuliba.net/'},
+  {cat:'deal', kind:'入口', tag:'社区', title:'酷安', sub:'安卓 App 圈，限免、内测、送会员码都在这里流', meta:'国内直连', url:'https://www.coolapk.com/'},
+  {cat:'soft', kind:'入口', tag:'每日', title:'Giveaway of the Day', sub:'每天一款正版软件限时免费送，24 小时内装完就是你的', meta:'英文站', url:'https://www.giveawayoftheday.com/'},
+  {cat:'soft', kind:'入口', tag:'iOS', title:'AppSales', sub:'App Store 限免与降价的自动追踪站，可只看「现在免费」', meta:'英文站', url:'https://www.appsales.app/'},
+  {cat:'soft', kind:'入口', tag:'iOS', title:'Reddit · AppHookup', sub:'国外用户自发报的 App 限免，比爬虫快', meta:'英文社区', url:'https://www.reddit.com/r/AppHookup/'},
+  {cat:'soft', kind:'入口', tag:'中文', title:'少数派 · 限免/优惠', sub:'中文编辑挑过的软件优惠，质量比爬虫站高', meta:'国内直连', url:'https://sspai.com/tag/%E9%99%90%E5%85%8D'},
+  {cat:'soft', kind:'入口', tag:'中文', title:'小众软件', sub:'每天推一款小工具，很多是免费开源或限时免费', meta:'国内直连', url:'https://www.appinn.com/'},
+  {cat:'soft', kind:'入口', tag:'中文', title:'异次元软件世界', sub:'软件推荐与正版优惠信息，Windows 工具居多', meta:'国内直连', url:'https://www.iplaysoft.com/'},
+  {cat:'soft', kind:'入口', tag:'中文', title:'电脑玩物', sub:'台湾的电脑博客，工具与效率技巧更新很勤', meta:'国内可访问', url:'https://www.playpcesor.com/'},
+  {cat:'ai', kind:'入口', tag:'API', title:'OpenRouter 免费模型', sub:'筛出 max_price=0 的模型，白嫖 GPT/Claude 同级别开源模型', meta:'需梯子', url:'https://openrouter.ai/models?max_price=0'},
+  {cat:'ai', kind:'入口', tag:'每日额度', title:'Google AI Studio', sub:'Gemini 免费额度最大的入口，长文本、图片都能试', meta:'需梯子', url:'https://aistudio.google.com/'},
+  {cat:'ai', kind:'入口', tag:'清单', title:'free-for-dev', sub:'GitHub 10 万星免费资源清单：云服务、数据库、监控、AI 额度全有', meta:'GitHub', url:'https://github.com/ripienaar/free-for-dev'},
+  {cat:'ai', kind:'入口', tag:'国内直连', title:'腾讯 WorkBuddy', sub:'腾讯的桌面 AI 工作台，新号送 2000+ 积分，每天签到再送 100', meta:'每天可领', url:'https://workbuddy.tencent.com/'},
+  {cat:'ai', kind:'入口', tag:'国内直连', title:'魔搭 ModelScope', sub:'阿里的模型社区，免费 Notebook 算力 + 免费 API 额度', meta:'每天有免费额度', url:'https://modelscope.cn/'},
+  {cat:'ai', kind:'入口', tag:'国内直连', title:'硅基流动 SiliconFlow', sub:'国产模型统一 API，注册送额度，价格极低', meta:'需实名', url:'https://siliconflow.cn/'},
+  {cat:'ai', kind:'入口', tag:'国内直连', title:'智谱 BigModel', sub:'GLM 系列，新号送千万级 token', meta:'需实名', url:'https://open.bigmodel.cn/'},
+  {cat:'ai', kind:'入口', tag:'国内直连', title:'阿里百炼', sub:'通义千问的开放平台，新用户有免费额度', meta:'需实名', url:'https://bailian.console.aliyun.com/'},
+  {cat:'ai', kind:'入口', tag:'国内直连', title:'DeepSeek 开放平台', sub:'便宜到离谱的推理模型，充 10 块能用很久', meta:'需实名', url:'https://platform.deepseek.com/'},
+  {cat:'ai', kind:'入口', tag:'免费算力', title:'Google Colab', sub:'免费 GPU 训练/跑模型，写代码不用买显卡', meta:'需梯子', url:'https://colab.research.google.com/'},
+  {cat:'ai', kind:'入口', tag:'免费算力', title:'Kaggle Notebooks', sub:'每周 30 小时免费 GPU，比 Colab 更稳', meta:'需梯子', url:'https://www.kaggle.com/'},
+  {cat:'ai', kind:'入口', tag:'模型库', title:'Hugging Face', sub:'全世界开源模型的总仓，免费下权重自己跑', meta:'需梯子', url:'https://huggingface.co/'},
+  {cat:'ai', kind:'入口', tag:'开源', title:'DSH Go', sub:'把 DeepSeek 智能体装进安卓手机的开源客户端，额度用自己的 Key', meta:'GitHub Releases', url:'https://github.com/ccch1mneyyy/dsh-go'},
+  {cat:'ai', kind:'入口', tag:'开源', title:'freebie-radar 资源雷达', sub:'116 个源定时采集 + AI 过滤假福利，可以自己部署一套', meta:'Docker 部署', url:'https://github.com/ZiChuanLan/freebie-radar'},
+  {cat:'ai', kind:'入口', tag:'开源', title:'TrendRadar 热点雷达', sub:'50+ 平台热榜按关键词筛，推到飞书/钉钉/微信，30 秒部署', meta:'GitHub', url:'https://github.com/sansan0/TrendRadar'},
+  {cat:'ai', kind:'入口', tag:'国内直连', title:'百度千帆', sub:'文心系列模型，新用户有免费调用额度', meta:'需实名', url:'https://qianfan.cloud.baidu.com/'},
+  {cat:'cloud', kind:'入口', tag:'海外', title:'Oracle 永久免费云', sub:'2 台 ARM 虚拟机 + 数据库永久免费，薅到就是长期服务器', meta:'需信用卡验证', url:'https://www.oracle.com/cloud/free/'},
+  {cat:'cloud', kind:'入口', tag:'免费额度', title:'Cloudflare 免费版', sub:'CDN、DNS、Worker 函数免费额度都够个人站用', meta:'需梯子', url:'https://www.cloudflare.com/plans/free/'},
+  {cat:'cloud', kind:'入口', tag:'免费部署', title:'Vercel', sub:'前端和 Serverless 免费额度，部署静态页最省事', meta:'需梯子', url:'https://vercel.com/'},
+  {cat:'cloud', kind:'入口', tag:'免费部署', title:'Netlify', sub:'静态站托管，拖个文件就上线，还带免费域名', meta:'需梯子', url:'https://www.netlify.com/'},
+  {cat:'cloud', kind:'入口', tag:'免费部署', title:'Render', sub:'免费 Web 服务与定时任务，睡觉也跑着', meta:'需梯子', url:'https://render.com/'},
+  {cat:'cloud', kind:'入口', tag:'白嫖', title:'GitHub 学生包', sub:'学生身份验证后送服务器、域名、软件授权一大堆', meta:'需学生证', url:'https://education.github.com/pack'},
+  {cat:'cloud', kind:'入口', tag:'白嫖', title:'JetBrains 教育许可', sub:'学生/教师免费用全家桶，PyCharm 专业版也含', meta:'需学生证', url:'https://www.jetbrains.com/community/education/'},
+  {cat:'cloud', kind:'入口', tag:'白嫖', title:'Let\u2019s Encrypt', sub:'免费 HTTPS 证书，建站必备，不用买', meta:'国内可用', url:'https://letsencrypt.org/'},
+  {cat:'android', kind:'入口', tag:'开源商店', title:'F-Droid', sub:'只收开源安卓 App 的商店，无广告无追踪', meta:'国内可访问', url:'https://f-droid.org/'},
+  {cat:'android', kind:'入口', tag:'APK', title:'APKMirror', sub:'Google Play 原版 APK 的镜像站，版本齐全', meta:'需梯子', url:'https://www.apkmirror.com/'},
+  {cat:'android', kind:'入口', tag:'APK', title:'APKPure', sub:'国内常用的 APK 下载站，很多国区没有的 App 这里有', meta:'国内可访问', url:'https://apkpure.com/'},
+  {cat:'android', kind:'入口', tag:'开源', title:'Obtainium', sub:'填个 GitHub 仓库地址，App 有新 Release 就自动提醒更新', meta:'GitHub', url:'https://github.com/ImranR98/Obtainium'},
+  {cat:'android', kind:'入口', tag:'商店', title:'Aurora Store', sub:'免谷歌账号下 Google Play 应用的第三方客户端', meta:'需梯子', url:'https://auroraoss.com/'},
+  {cat:'android', kind:'入口', tag:'国内', title:'应用宝', sub:'腾讯应用商店网页版，装机常用软件都在', meta:'国内直连', url:'https://sj.qq.com/'},
+  {cat:'study', kind:'入口', tag:'免费资源', title:'国家图书馆', sub:'注册读者卡后海量电子书、期刊、论文免费看', meta:'需实名', url:'https://www.nlc.cn/'},
+  {cat:'study', kind:'入口', tag:'课程', title:'中国大学 MOOC', sub:'国内高校正课免费听，水电、机电类课程都有', meta:'国内直连', url:'https://www.icourse163.org/'},
+  {cat:'study', kind:'入口', tag:'课程', title:'网易公开课', sub:'TED 和名校公开课的中文字幕版，全免费', meta:'国内直连', url:'https://open.163.com/'},
+  {cat:'study', kind:'入口', tag:'课程', title:'Coursera 免费旁听', sub:'选「旁听」就能免费看全部视频，只是不给证书', meta:'需梯子', url:'https://www.coursera.org/'},
+  {cat:'study', kind:'入口', tag:'课程', title:'edX', sub:'哈佛 MIT 的公开课，旁听同样免费', meta:'需梯子', url:'https://www.edx.org/'},
+  {cat:'study', kind:'入口', tag:'电子书', title:'微信读书', sub:'每周有免费卡和限免书，技术类书不少', meta:'国内直连', url:'https://weread.qq.com/'},
+  {cat:'study', kind:'入口', tag:'视频课', title:'B站 学习区', sub:'水电、电工、CAD、编程实操视频全免费，比培训班直观', meta:'国内直连', url:'https://www.bilibili.com/v/knowledge/'},
+  {cat:'study', kind:'入口', tag:'课程', title:'学堂在线', sub:'清华办的慕课平台，工程类课程最多', meta:'国内直连', url:'https://www.xuetangx.com/'},
+  {cat:'study', kind:'入口', tag:'中小学', title:'国家中小学智慧教育平台', sub:'官方免费：从小学到高中的全套课程和习题', meta:'国内直连', url:'https://basic.smartedu.cn/'},
+  {cat:'study', kind:'入口', tag:'编程', title:'freeCodeCamp', sub:'从零学编程，边做项目边拿免费证书', meta:'需梯子', url:'https://www.freecodecamp.org/'},
+  {cat:'study', kind:'入口', tag:'编程', title:'The Odin Project', sub:'完全免费的全栈开发路径，学完能自己搭网站', meta:'需梯子', url:'https://www.theodinproject.com/'},
+  {cat:'study', kind:'入口', tag:'名校课', title:'CS50（哈佛）', sub:'哈佛最出名的计算机入门课，视频作业全公开', meta:'需梯子', url:'https://cs50.harvard.edu/x/'},
+  {cat:'study', kind:'入口', tag:'名校课', title:'MIT OpenCourseWare', sub:'麻省理工全部课程资料免费下载', meta:'需梯子', url:'https://ocw.mit.edu/'},
+  {cat:'study', kind:'入口', tag:'路线图', title:'roadmap.sh', sub:'每个技术方向的学习路线图，照着走不迷路', meta:'需梯子', url:'https://roadmap.sh/'},
+  {cat:'study', kind:'入口', tag:'刷题', title:'力扣 LeetCode', sub:'免费题库 + 免费题解，找工作刷题必备', meta:'国内直连', url:'https://leetcode.cn/'},
+  {cat:'study', kind:'入口', tag:'刷题', title:'牛客网', sub:'笔试真题和面经，应届生用得最多', meta:'国内直连', url:'https://www.nowcoder.com/'},
+  {cat:'study', kind:'入口', tag:'教程', title:'菜鸟教程', sub:'各种语言的入门教程，网页版随手查', meta:'国内直连', url:'https://www.runoob.com/'},
+  {cat:'study', kind:'入口', tag:'教程', title:'廖雪峰的官方网站', sub:'中文写得最清楚的 Python/Java/Git 教程', meta:'国内直连', url:'https://liaoxuefeng.com/'},
+  {cat:'study', kind:'入口', tag:'电子书', title:'书栈网 BookStack', sub:'开源技术书籍在线看，可下载离线版', meta:'国内直连', url:'https://www.bookstack.cn/'},
+  {cat:'study', kind:'入口', tag:'论文', title:'arXiv', sub:'全球预印本论文库，AI 和物理的最新研究都在这', meta:'需梯子', url:'https://arxiv.org/'},
+  {cat:'study', kind:'入口', tag:'医学', title:'PubMed', sub:'全球医学文献免费检索，查病因、查治疗最权威', meta:'需梯子', url:'https://pubmed.ncbi.nlm.nih.gov/'},
+  {cat:'study', kind:'入口', tag:'演讲', title:'TED', sub:'各领域顶尖人物的演讲，中文字幕免费看', meta:'需梯子', url:'https://www.ted.com/'},
+  {cat:'study', kind:'入口', tag:'课程', title:'可汗学院（中文）', sub:'数学、科学从小学讲到大学，全免费', meta:'国内可访问', url:'https://zh.khanacademy.org/'},
+  {cat:'asset', kind:'入口', tag:'图片', title:'Unsplash', sub:'高质量免费商用照片，做宣传图、封面图够用', meta:'需梯子', url:'https://unsplash.com/'},
+  {cat:'asset', kind:'入口', tag:'图片', title:'Pexels', sub:'免费视频和图片素材，搜「plumber」「electrician」就有实拍', meta:'国内可访问', url:'https://www.pexels.com/'},
+  {cat:'asset', kind:'入口', tag:'图片', title:'Pixabay', sub:'照片、插画、矢量图、视频全免费，可商用', meta:'国内可访问', url:'https://pixabay.com/'},
+  {cat:'asset', kind:'入口', tag:'图标', title:'iconfont 阿里图标库', sub:'几百万个图标免费下，做 Logo、海报、门头设计都用得上', meta:'国内直连', url:'https://www.iconfont.cn/'},
+  {cat:'asset', kind:'入口', tag:'字体', title:'Google Fonts', sub:'几百款免费商用字体，中文也有开源款', meta:'国内可访问', url:'https://fonts.google.com/'},
+  {cat:'asset', kind:'入口', tag:'音效', title:'Freesound', sub:'免费音效库，做视频配乐、提示音都能用', meta:'需梯子', url:'https://freesound.org/'},
+  {cat:'asset', kind:'入口', tag:'视频', title:'Mixkit', sub:'免费的视频片段、模板、音乐，剪短视频直接用', meta:'需梯子', url:'https://mixkit.co/'},
+  {cat:'asset', kind:'入口', tag:'设计', title:'站酷 ZCOOL', sub:'国内设计师社区，看别人的作品找灵感', meta:'国内直连', url:'https://www.zcool.com.cn/'},
+  {cat:'alt', kind:'入口', tag:'找替代', title:'AlternativeTo', sub:'想用的付费软件，这里列出所有免费/开源替代品', meta:'需梯子', url:'https://alternativeto.net/'},
+  {cat:'alt', kind:'入口', tag:'中文', title:'HelloGitHub', sub:'每月一期推荐好玩的开源项目，中文讲解', meta:'GitHub', url:'https://hellogithub.com/'},
+  {cat:'alt', kind:'入口', tag:'自建', title:'Awesome Selfhosted', sub:'能自己部署的开源软件大全，替代各种付费网盘和 SaaS', meta:'GitHub', url:'https://github.com/awesome-selfhosted/awesome-selfhosted'},
+  {cat:'alt', kind:'入口', tag:'周报', title:'阮一峰 · 科技爱好者周刊', sub:'每周五更新，记录新工具、新资源，中文圈质量最高', meta:'国内直连', url:'https://www.ruanyifeng.com/blog/'},
+  {cat:'alt', kind:'入口', tag:'社区', title:'开源中国 OSChina', sub:'国内开源社区，找国产开源项目和资讯', meta:'国内直连', url:'https://www.oschina.net/'},
+  {cat:'media', kind:'入口', tag:'正版', title:'央视频', sub:'央视内容免费看，纪录片、赛事直播都在这', meta:'国内直连', url:'https://www.yangshipin.cn/'},
+  {cat:'media', kind:'入口', tag:'正版', title:'CCTV 节目官网', sub:'新闻联播、纪录片、法制节目回看，全免费', meta:'国内直连', url:'https://tv.cctv.com/'},
+  {cat:'media', kind:'入口', tag:'纪录片', title:'中国纪录片网', sub:'国产纪录片免费看，讲工程、手艺的片子不少', meta:'国内直连', url:'https://www.docuchina.cn/'},
+  {cat:'media', kind:'入口', tag:'音乐', title:'Free Music Archive', sub:'免费可商用音乐，做视频背景乐不怕版权', meta:'需梯子', url:'https://freemusicarchive.org/'},
+  {cat:'media', kind:'入口', tag:'音乐', title:'Jamendo', sub:'独立音乐人上传的免费曲库，可按风格筛', meta:'需梯子', url:'https://www.jamendo.com/'},
+  {cat:'media', kind:'入口', tag:'古典', title:'Musopen', sub:'公有领域古典音乐与乐谱，免费下载', meta:'需梯子', url:'https://musopen.org/'},
+  {cat:'media', kind:'入口', tag:'电子书', title:'Project Gutenberg', sub:'6 万多本公有领域电子书，合法免费下', meta:'需梯子', url:'https://www.gutenberg.org/'},
+  {cat:'media', kind:'入口', tag:'电子书', title:'Open Library', sub:'互联网档案馆的图书库，可借阅扫描版', meta:'需梯子', url:'https://openlibrary.org/'},
+  {cat:'media', kind:'入口', tag:'古籍', title:'中国哲学书电子化计划', sub:'四书五经、诸子百家原文免费查，带白话翻译', meta:'国内可访问', url:'https://ctext.org/zhs'},
+  {cat:'auto', kind:'入口', tag:'脚本面板', title:'青龙面板', sub:'薅羊毛脚本的万能跑分器，签到、领豆、返利全自动', meta:'Docker 部署', url:'https://github.com/whyour/qinglong'},
+  {cat:'auto', kind:'入口', tag:'RSS', title:'RSSHub', sub:'给没有 RSS 的网站造 RSS，微博、B站、京东都能订阅', meta:'自建/公共实例', url:'https://github.com/DIYgod/RSSHub'},
+  {cat:'auto', kind:'入口', tag:'推送', title:'Server酱', sub:'一个接口把消息推到微信，免费额度够个人用', meta:'国内直连', url:'https://sct.ftqq.com/'},
+  {cat:'auto', kind:'入口', tag:'推送', title:'Bark', sub:'推到 iPhone 的免费开源推送服务，自建也不难', meta:'开源', url:'https://github.com/Finb/Bark'},
+  {cat:'auto', kind:'入口', tag:'推送', title:'PushDeer', sub:'自架推送服务，安卓和 iOS 都能收', meta:'开源', url:'https://github.com/easychen/pushdeer'},
+  {cat:'news', kind:'入口', tag:'直达', title:'36氪', sub:'创业与商业资讯，看生意怎么赚钱', meta:'国内直连', url:'https://36kr.com/'},
+  {cat:'news', kind:'入口', tag:'直达', title:'虎嗅', sub:'商业深度分析，比新闻慢但更透', meta:'国内直连', url:'https://www.huxiu.com/'},
+  {cat:'news', kind:'入口', tag:'直达', title:'爱范儿', sub:'数码与科技生活，评测写得细', meta:'国内直连', url:'https://www.ifanr.com/'},
+  {cat:'news', kind:'入口', tag:'直达', title:'Hacker News', sub:'全球开发者每天必刷的技术与创业新闻', meta:'需梯子', url:'https://news.ycombinator.com/'},
+  {cat:'news', kind:'入口', tag:'直达', title:'Product Hunt', sub:'每天新上架的软件产品榜，找工具先看这', meta:'需梯子', url:'https://www.producthunt.com/'},
+  {cat:'news', kind:'入口', tag:'直达', title:'GitHub Trending', sub:'今天全球最火的开源项目榜', meta:'国内可访问', url:'https://github.com/trending'},
+  {cat:'data', kind:'入口', tag:'直达', title:'天翼云盘', sub:'电信手机号送网盘空间，传施工图、验收照片好用', meta:'国内直连', url:'https://cloud.189.cn/'},
+  {cat:'net', kind:'入口', tag:'直达', title:'阿里云盘', sub:'免费容量大，福利码能扩容，传图纸方便', meta:'国内直连', url:'https://www.alipan.com/'},
+  {cat:'net', kind:'入口', tag:'直达', title:'百度网盘', sub:'有免费扩容任务可白拿空间，存施工资料用', meta:'国内直连', url:'https://pan.baidu.com/'},
+  {cat:'study', kind:'入口', tag:'直达', title:'B站 · 水电维修教程', sub:'搜“水电维修”全是实操视频，跟着学最快', meta:'国内直连', url:'https://search.bilibili.com/all?keyword=%E6%B0%B4%E7%94%B5%E7%BB%B4%E4%BF%AE'},
+  {cat:'study', kind:'入口', tag:'直达', title:'抖音 · 水电维修', sub:'同行拍的现场教学，比看书直观', meta:'国内直连', url:'https://www.douyin.com/search/%E6%B0%B4%E7%94%B5%E7%BB%B4%E4%BF%AE'},
+  {cat:'study', kind:'入口', tag:'直达', title:'国家职业教育智慧教育平台', sub:'电工、焊工、家政等职业技能免费课，有证书课', meta:'国内直连', url:'https://vocational.smartedu.cn/'},
+  {cat:'study', kind:'入口', tag:'直达', title:'OpenStax 免费教材', sub:'大学教材免费电子版，英文但能对照看', meta:'需梯子', url:'https://openstax.org/'},
+  {cat:'soft', kind:'入口', tag:'直达', title:'MajorGeeks', sub:'老牌免费软件库，小工具很齐', meta:'需梯子', url:'https://www.majorgeeks.com/'},
+  {cat:'soft', kind:'入口', tag:'直达', title:'FileHorse', sub:'常用软件免费版下载，版本更新快', meta:'需梯子', url:'https://www.filehorse.com/'},
+  {cat:'asset', kind:'入口', tag:'直达', title:'unDraw', sub:'免费可商用插画，能一键改主题色', meta:'国内可访问', url:'https://undraw.co/illustrations'},
+  {cat:'asset', kind:'入口', tag:'直达', title:'Icons8', sub:'图标、插画、配乐，免费额度够日常用', meta:'国内可访问', url:'https://icons8.com/'},
+  {cat:'asset', kind:'入口', tag:'直达', title:'Wikimedia Commons', sub:'海量可商用图片和音视频，来源可查', meta:'需梯子', url:'https://commons.wikimedia.org/'},
+  {cat:'android', kind:'入口', tag:'直达', title:'IzzyOnDroid', sub:'F-Droid 兼容的开源应用仓库，更新更勤', meta:'国内可访问', url:'https://apt.izzysoft.de/fdroid/'},
+  {cat:'android', kind:'入口', tag:'直达', title:'应用汇', sub:'国内老牌 APK 站，历史版本能下', meta:'国内直连', url:'https://www.appchina.com/'},
+  {cat:'android', kind:'入口', tag:'直达', title:'Google Play', sub:'官方商店，国行机装不了但有网页版可看', meta:'需梯子', url:'https://play.google.com/store'},
+  {cat:'android', kind:'入口', tag:'直达', title:'Android 开源应用清单', sub:'GitHub 上整理的免费开源安卓 App 大全', meta:'国内可访问', url:'https://github.com/offa/android-foss'},
+  {cat:'ai', kind:'入口', tag:'直达', title:'通义千问', sub:'阿里免费大模型，网页版直接聊', meta:'国内直连', url:'https://tongyi.aliyun.com/'},
+  {cat:'ai', kind:'入口', tag:'直达', title:'文心一言', sub:'百度免费大模型，写文案改句子顺手', meta:'国内直连', url:'https://yiyan.baidu.com/'},
+  {cat:'ai', kind:'入口', tag:'直达', title:'讯飞星火', sub:'免费额度大，语音转文字好用', meta:'国内直连', url:'https://xinghuo.xfyun.cn/'},
+  {cat:'ai', kind:'入口', tag:'直达', title:'Kimi', sub:'长文档能整篇读，看合同、看说明书省事', meta:'国内直连', url:'https://kimi.moonshot.cn/'},
+  {cat:'cloud', kind:'入口', tag:'直达', title:'Railway', sub:'免费额度跑小服务，部署点两下就好', meta:'需梯子', url:'https://railway.app/'},
+  {cat:'cloud', kind:'入口', tag:'直达', title:'Fly.io', sub:'小应用免费跑，适合放个工具站', meta:'需梯子', url:'https://fly.io/'},
+  {cat:'cloud', kind:'入口', tag:'直达', title:'Zeabur', sub:'一键部署，中文界面，新手友好', meta:'国内可访问', url:'https://zeabur.com/'},
+  {cat:'study', kind:'入口', tag:'直达', title:'医学微视', sub:'三甲医生免费讲病，咳嗽胸痛这类先看它', meta:'国内直连', url:'https://www.mvyxws.com/'},
+  {cat:'study', kind:'入口', tag:'直达', title:'有来医生', sub:'免费医学科普和医生问答', meta:'国内直连', url:'https://www.youlai.cn/'},
+  {cat:'study', kind:'入口', tag:'直达', title:'OpenLearn（英国开放大学）', sub:'英文免费课程，带结业证明', meta:'需梯子', url:'https://www.open.edu/openlearn/'},
+  {cat:'media', kind:'入口', tag:'直达', title:'豆瓣', sub:'找片找书看评分，避开烂片', meta:'国内直连', url:'https://www.douban.com/'},
+  {cat:'media', kind:'入口', tag:'直达', title:'优酷 · 免费区', sub:'老片和自制剧免费看', meta:'国内直连', url:'https://www.youku.com/'},
+  {cat:'media', kind:'入口', tag:'直达', title:'咪咕视频', sub:'体育赛事和央视节目免费多', meta:'国内直连', url:'https://www.miguvideo.com/'},
+  {cat:'media', kind:'入口', tag:'直达', title:'番茄小说', sub:'免费小说，等活的时候刷着看', meta:'国内直连', url:'https://fanqienovel.com/'},
+  {cat:'auto', kind:'入口', tag:'直达', title:'GitHub Actions', sub:'免费额度跑定时任务，签到、推送都能自动', meta:'国内可访问', url:'https://github.com/features/actions'},
+  {cat:'auto', kind:'入口', tag:'直达', title:'Home Assistant', sub:'把家里灯、插座、监控接一块，手机统一控制', meta:'国内可访问', url:'https://www.home-assistant.io/'},
+  {cat:'auto', kind:'入口', tag:'直达', title:'n8n', sub:'可视化搭自动化流程，不用写代码', meta:'国内可访问', url:'https://n8n.io/'},
+  {cat:'auto', kind:'入口', tag:'直达', title:'IFTTT', sub:'手机和家电联动，条件触发自动执行', meta:'需梯子', url:'https://ifttt.com/'},
+  {cat:'video', kind:'入口', tag:'直达', title:'剪映', sub:'手机剪视频，模板套上去就能发，抖音常用的', meta:'国内直连', url:'https://www.capcut.cn/'},
+  {cat:'video', kind:'入口', tag:'直达', title:'抖音创作服务平台', sub:'发视频、看播放数据、挂团购，做本地生意的入口', meta:'国内直连', url:'https://creator.douyin.com/'},
+  {cat:'video', kind:'入口', tag:'直达', title:'视频号助手', sub:'微信视频号发布和数据，中老年客户多', meta:'国内直连', url:'https://channels.weixin.qq.com/'},
+  {cat:'video', kind:'入口', tag:'直达', title:'必剪', sub:'B站官方剪辑，免费无水印', meta:'国内直连', url:'https://bcut.bilibili.cn/'},
+  {cat:'video', kind:'入口', tag:'直达', title:'快影', sub:'快手官方剪辑工具，模板多', meta:'国内直连', url:'https://www.kuaishou.com/'},
+  {cat:'video', kind:'入口', tag:'直达', title:'醒图', sub:'免费修图，工地照片修干净再发', meta:'国内直连', url:'https://www.xingtu.cn/'},
+  {cat:'video', kind:'入口', tag:'直达', title:'稿定设计', sub:'海报、报价单、名片模板，改字就能用', meta:'国内直连', url:'https://www.gaoding.com/'},
+  {cat:'video', kind:'入口', tag:'直达', title:'Canva 可画', sub:'免费模板做宣传图、朋友圈长图', meta:'国内直连', url:'https://www.canva.cn/'},
+  {cat:'video', kind:'入口', tag:'直达', title:'讯飞听见', sub:'录音转文字，口播视频自动出字幕', meta:'国内直连', url:'https://www.iflyrec.com/'},
+  {cat:'video', kind:'入口', tag:'直达', title:'网易见外', sub:'音视频免费转写和翻译，做双语字幕', meta:'国内直连', url:'https://jianwai.youdao.com/'},
+  {cat:'file', kind:'入口', tag:'直达', title:'LocalSend', sub:'手机电脑连同一个 WiFi 直接传，不经过服务器', meta:'国内可访问', url:'https://localsend.org/'},
+  {cat:'file', kind:'入口', tag:'直达', title:'奶牛快传', sub:'大文件快传，传图纸、传验收视频给客户', meta:'国内直连', url:'https://cowtransfer.com/'},
+  {cat:'file', kind:'入口', tag:'直达', title:'文叔叔', sub:'免费大文件传输，不用注册就能发', meta:'国内直连', url:'https://www.wenshushu.cn/'},
+  {cat:'file', kind:'入口', tag:'直达', title:'Alist', sub:'把网盘挂成一个网页，一个地址访问全部', meta:'国内可访问', url:'https://alist.nn.ci/'},
+  {cat:'file', kind:'入口', tag:'直达', title:'SM.MS 图床', sub:'免费图床，发帖挂图不占手机空间', meta:'需梯子', url:'https://sm.ms/'},
+  {cat:'file', kind:'入口', tag:'直达', title:'路过图床', sub:'国内免费图床，速度还行', meta:'国内直连', url:'https://imgse.com/'},
+  {cat:'file', kind:'入口', tag:'直达', title:'坚果云', sub:'免费同步额度，报价单、台账多设备同步', meta:'国内直连', url:'https://www.jianguoyun.com/'},
+  {cat:'file', kind:'入口', tag:'直达', title:'微信文件传输助手（网页版）', sub:'电脑手机互传文件，不用装任何软件', meta:'国内直连', url:'https://filehelper.weixin.qq.com/'},
+  {cat:'android', kind:'入口', tag:'直达', title:'APKCombo', sub:'能从 Google Play 链接直接下 APK，还能选旧版本', meta:'需梯子', url:'https://apkcombo.com/'},
+  {cat:'android', kind:'入口', tag:'直达', title:'Legado 开源阅读', sub:'免费看书的开源阅读器，自己导入书源', meta:'国内可访问', url:'https://github.com/gedoor/legado'},
+  {cat:'android', kind:'入口', tag:'直达', title:'Termux', sub:'手机里的 Linux 终端，跑脚本、挂机器都行', meta:'国内可访问', url:'https://termux.dev/'},
+  {cat:'cloud', kind:'入口', tag:'直达', title:'Hugging Face Spaces', sub:'免费跑 AI 小应用，不用自己买服务器', meta:'国内可访问', url:'https://huggingface.co/spaces'},
+  {cat:'cloud', kind:'入口', tag:'直达', title:'Deno Deploy', sub:'免费边缘部署，几十行代码就能上线', meta:'需梯子', url:'https://deno.com/deploy'},
+  {cat:'cloud', kind:'入口', tag:'直达', title:'Supabase', sub:'免费数据库 + 登录，够小项目用很久', meta:'国内可访问', url:'https://supabase.com/'},
+  {cat:'deal', kind:'入口', tag:'直达', title:'淘宝 · 签到红包', sub:'每天签到攒红包，买菜买耗材能抵', meta:'淘宝App内', url:'https://www.taobao.com/'},
+  {cat:'soft', kind:'入口', tag:'直达', title:'PowerToys', sub:'微软官方免费小工具合集，窗口分屏、批量改名', meta:'国内可访问', url:'https://github.com/microsoft/PowerToys'},
+  {cat:'soft', kind:'入口', tag:'直达', title:'7-Zip', sub:'免费解压压缩，比收费软件干净', meta:'国内直连', url:'https://www.7-zip.org/'},
+  {cat:'soft', kind:'入口', tag:'直达', title:'Everything', sub:'秒搜电脑里任何文件，找图纸找合同快', meta:'国内直连', url:'https://www.voidtools.com/'},
+  {cat:'soft', kind:'入口', tag:'直达', title:'Geek Uninstaller', sub:'卸载软件连残留一起清干净', meta:'国内直连', url:'https://geekuninstaller.com/'},
+  {cat:'soft', kind:'入口', tag:'直达', title:'Ventoy', sub:'一个 U 盘装多个系统，装机修电脑必备', meta:'国内直连', url:'https://www.ventoy.net/'},
+  {cat:'asset', kind:'入口', tag:'直达', title:'IconPark 图标库', sub:'字节开源的图标库，免费可商用', meta:'国内直连', url:'https://iconpark.oceanengine.com/'},
+  {cat:'asset', kind:'入口', tag:'直达', title:'思源黑体', sub:'Adobe 开源中文字体，免费商用不被告', meta:'国内可访问', url:'https://github.com/adobe-fonts/source-han-sans'},
+  {cat:'asset', kind:'入口', tag:'直达', title:'Figma 社区', sub:'免费 UI 模板和配色，做海报先看这', meta:'国内可访问', url:'https://www.figma.com/community'},
+  {cat:'asset', kind:'入口', tag:'直达', title:'LottieFiles', sub:'免费动效素材，做视频加动效很省事', meta:'国内可访问', url:'https://lottiefiles.com/'},
+  {cat:'study', kind:'入口', tag:'直达', title:'国家智慧教育公共服务平台', sub:'从小学到职业教育的官方免费课全在这', meta:'国内直连', url:'https://www.smartedu.cn/'},
+  {cat:'study', kind:'入口', tag:'直达', title:'国图公开课', sub:'国家图书馆的免费讲座，文史类很硬', meta:'国内直连', url:'http://open.nlc.cn/'},
+  {cat:'study', kind:'入口', tag:'直达', title:'Wikibooks 中文', sub:'维基的免费教材库，各学科都有', meta:'需梯子', url:'https://zh.wikibooks.org/'},
+  {cat:'study', kind:'入口', tag:'直达', title:'Hello 算法', sub:'免费算法书，动画图解，中文写的', meta:'国内可访问', url:'https://www.hello-algo.com/'},
+  {cat:'media', kind:'入口', tag:'直达', title:'B站 · 免费影视', sub:'正版老片和纪录片，免费区不少', meta:'国内直连', url:'https://www.bilibili.com/movie/'},
+  {cat:'media', kind:'入口', tag:'直达', title:'腾讯视频 · 免费专区', sub:'免费电影电视剧，不用会员也能看', meta:'国内直连', url:'https://v.qq.com/x/hao/free'},
+  {cat:'media', kind:'入口', tag:'直达', title:'爱奇艺 · 免费', sub:'免费片库，老剧最多', meta:'国内直连', url:'https://www.iqiyi.com/free/'},
+  {cat:'media', kind:'入口', tag:'直达', title:'Internet Archive', sub:'老电影、老唱片、旧书扫描，全免费', meta:'需梯子', url:'https://archive.org/'},
+  {cat:'auto', kind:'入口', tag:'直达', title:'Uptime Kuma', sub:'监控网站或设备在不在线，挂了微信提醒', meta:'国内可访问', url:'https://github.com/louislam/uptime-kuma'},
+  {cat:'auto', kind:'入口', tag:'直达', title:'ChangeDetection', sub:'盯网页变化，房源、招聘、降价自动通知', meta:'需梯子', url:'https://changedetection.io/'},
+  {cat:'game', kind:'入口', tag:'直达', title:'GOG 免费游戏', sub:'GOG 的限免区，领了永久归你', meta:'需梯子', url:'https://www.gog.com/games?priceRange=0,0&discounted=true'},
+  {cat:'game', kind:'入口', tag:'直达', title:'Fanatical 免费包', sub:'定期发免费 Steam key，手快有', meta:'需梯子', url:'https://www.fanatical.com/en/free-games'},
+  {cat:'news', kind:'入口', tag:'直达', title:'Solidot 奇客', sub:'技术圈老牌资讯，广告少', meta:'国内直连', url:'https://www.solidot.org/'},
+  {cat:'news', kind:'入口', tag:'直达', title:'cnBeta', sub:'科技新闻聚合，评论比正文有意思', meta:'国内直连', url:'https://www.cnbeta.com/'},
+  {cat:'news', kind:'入口', tag:'直达', title:'IT之家', sub:'数码和汽车新闻最快的一家', meta:'国内直连', url:'https://www.ithome.com/'},
+  {cat:'news', kind:'入口', tag:'直达', title:'品玩 PingWest', sub:'科技商业深度报道', meta:'国内直连', url:'https://www.pingwest.com/'},
+  {cat:'ai', kind:'入口', tag:'直达', title:'Ollama', sub:'在自己电脑上跑大模型，断网也能用', meta:'国内可访问', url:'https://ollama.com/'},
+  {cat:'ai', kind:'入口', tag:'直达', title:'LM Studio', sub:'图形界面跑本地模型，不吃技术门槛', meta:'国内可访问', url:'https://lmstudio.ai/'},
+  {cat:'ai', kind:'入口', tag:'直达', title:'Claude', sub:'长文本和写代码强，免费额度够日常', meta:'需梯子', url:'https://claude.ai/'},
+  {cat:'ai', kind:'入口', tag:'直达', title:'ChatGPT', sub:'通用问答和写作，免费版够用', meta:'需梯子', url:'https://chat.openai.com/'},
+  {cat:'pc', kind:'入口', tag:'免费', title:'LibreOffice', sub:'微软 Office 的免费替代，写文档做表格够用', meta:'开源免费', url:'https://www.libreoffice.org/'},
+  {cat:'pc', kind:'入口', tag:'免费', title:'WPS 免费版', sub:'国内最顺手的免费办公套件，手机电脑通用', meta:'免费但带广告', url:'https://www.wps.cn/'},
+  {cat:'pc', kind:'入口', tag:'免费', title:'VLC 播放器', sub:'什么格式都能放，不挑文件', meta:'开源免费', url:'https://www.videolan.org/'},
+  {cat:'pc', kind:'入口', tag:'免费', title:'PotPlayer', sub:'轻量播放器，看图纸视频、看素材都顺', meta:'免费', url:'https://potplayer.daum.net/'},
+  {cat:'pc', kind:'入口', tag:'免费', title:'火绒安全', sub:'安静不弹窗的免费杀毒，比全家桶清爽', meta:'免费', url:'https://www.huorong.cn/'},
+  {cat:'pc', kind:'入口', tag:'免费', title:'Sysinternals 工具箱', sub:'微软官方系统工具，查进程、查开机启动', meta:'官方免费', url:'https://learn.microsoft.com/zh-cn/sysinternals/'},
+  {cat:'pc', kind:'入口', tag:'免费', title:'Dism++', sub:'免费系统清理和镜像工具，C 盘瘦身好用', meta:'开源免费', url:'https://github.com/Chuyu-Team/Dism-Multi-language'},
+  {cat:'pc', kind:'入口', tag:'免费', title:'Rufus', sub:'免费做启动 U 盘，装系统修电脑必备', meta:'免费', url:'https://rufus.ie/'},
+  {cat:'pc', kind:'入口', tag:'免费', title:'Ninite', sub:'勾几个软件一键装完，省得一个个找官网', meta:'免费', url:'https://ninite.com/'},
+  {cat:'pc', kind:'入口', tag:'免费', title:'Snipaste', sub:'免费截图贴图，量尺寸、标注现场照片很顺手', meta:'免费', url:'https://www.snipaste.com/'},
+  {cat:'pc', kind:'入口', tag:'免费', title:'PixPin', sub:'截图 + 文字识别，拍说明书直接转文字', meta:'免费', url:'https://pixpinapp.com/'},
+  {cat:'pc', kind:'入口', tag:'免费', title:'QuickLook', sub:'按空格就能预览文件，找图纸不用开软件', meta:'开源免费', url:'https://github.com/QL-Win/QuickLook'},
+  {cat:'pc', kind:'入口', tag:'免费', title:'TrafficMonitor', sub:'网速 CPU 内存挂在任务栏，一眼看到卡在哪', meta:'开源免费', url:'https://github.com/zhongyang219/TrafficMonitor'},
+  {cat:'pc', kind:'入口', tag:'免费', title:'FreeFileSync', sub:'文件夹对比同步，报价单台账备份不丢', meta:'开源免费', url:'https://freefilesync.org/'},
+  {cat:'pc', kind:'入口', tag:'免费', title:'VeraCrypt', sub:'免费加密盘，合同和客户资料加密放', meta:'开源免费', url:'https://www.veracrypt.fr/'},
+  {cat:'pc', kind:'入口', tag:'免费', title:'Sumatra PDF', sub:'几十兆的轻量 PDF 阅读器，开大图纸不卡', meta:'开源免费', url:'https://www.sumatrapdfreader.org/'},
+  {cat:'pc', kind:'入口', tag:'免费', title:'Obsidian', sub:'本地笔记软件，个人使用免费，知识库自己管', meta:'个人免费', url:'https://obsidian.md/'},
+  {cat:'pc', kind:'入口', tag:'免费', title:'Joplin', sub:'开源笔记，能加密能同步，不绑账号', meta:'开源免费', url:'https://joplinapp.org/'},
+  {cat:'pc', kind:'入口', tag:'免费', title:'Zotero', sub:'免费文献和资料管理，攒规范、攒案例好用', meta:'开源免费', url:'https://www.zotero.org/'},
+  {cat:'pc', kind:'入口', tag:'免费', title:'OBS Studio', sub:'免费录屏和直播，拍施工过程、录教程都行', meta:'开源免费', url:'https://obsproject.com/'},
+  {cat:'pc', kind:'入口', tag:'免费', title:'ShareX', sub:'免费截图录屏 + 自动上传，做教程图快', meta:'开源免费', url:'https://getsharex.com/'},
+  {cat:'pc', kind:'入口', tag:'免费', title:'HandBrake', sub:'免费视频压缩转码，视频太大压一半', meta:'开源免费', url:'https://handbrake.fr/'},
+  {cat:'pc', kind:'入口', tag:'免费', title:'Audacity', sub:'免费音频剪辑，配音、去杂音都能干', meta:'开源免费', url:'https://www.audacityteam.org/'},
+  {cat:'pc', kind:'入口', tag:'免费', title:'格式工厂', sub:'免费格式转换，视频音频图片都能转', meta:'免费', url:'https://www.pcfreetime.com/'},
+  {cat:'pc', kind:'入口', tag:'免费', title:'CrystalDiskInfo', sub:'看硬盘健康度，老电脑卡不卡一查就明白', meta:'免费', url:'https://crystalmark.info/'},
+  {cat:'pc', kind:'入口', tag:'免费', title:'CPU-Z', sub:'查电脑配置，买二手电脑先验一遍', meta:'免费', url:'https://www.cpuid.com/'},
+  {cat:'pc', kind:'入口', tag:'免费', title:'Chocolatey', sub:'命令行装软件，一次装一整套开发工具', meta:'开源免费', url:'https://chocolatey.org/'},
+  {cat:'pc', kind:'入口', tag:'免费', title:'Scoop', sub:'绿色版软件管家，装了不往注册表乱写', meta:'开源免费', url:'https://scoop.sh/'},
+  {cat:'pc', kind:'入口', tag:'免费', title:'Bandizip', sub:'免费解压软件，中文不乱码', meta:'免费', url:'https://www.bandisoft.com/bandizip/'},
+  {cat:'pc', kind:'入口', tag:'免费', title:'Microsoft 365 网页版', sub:'网页上用 Word/Excel，免费，不用装', meta:'免费（需账号）', url:'https://www.office.com/'},
+  {cat:'cad', kind:'入口', tag:'免费', title:'draw.io', sub:'免费在线画接线图、流程图，能导出图片直接给客户', meta:'免费', url:'https://app.diagrams.net/'},
+  {cat:'cad', kind:'入口', tag:'免费', title:'Excalidraw', sub:'手绘风的示意图，画电路和管路看着就清楚', meta:'开源免费', url:'https://excalidraw.com/'},
+  {cat:'cad', kind:'入口', tag:'免费', title:'LibreCAD', sub:'免费 2D CAD，画水电布线图、平面图够用', meta:'开源免费', url:'https://librecad.org/'},
+  {cat:'cad', kind:'入口', tag:'免费', title:'FreeCAD', sub:'免费 3D 建模，做管路排布、支架设计', meta:'开源免费', url:'https://www.freecad.org/'},
+  {cat:'cad', kind:'入口', tag:'免费', title:'Sweet Home 3D', sub:'免费户型设计，客户说想改布局当场画给他看', meta:'开源免费', url:'https://www.sweethome3d.com/'},
+  {cat:'cad', kind:'入口', tag:'免费', title:'酷家乐 免费版', sub:'在线出装修效果图，免费版够接单用', meta:'免费', url:'https://www.kujiale.com/'},
+  {cat:'cad', kind:'入口', tag:'免费', title:'SketchUp 网页版', sub:'免费网页建模，画个柜子、画个管井很快', meta:'免费版', url:'https://app.sketchup.com/'},
+  {cat:'cad', kind:'入口', tag:'免费', title:'GIMP', sub:'免费修图，替代 PS，工地照片修干净', meta:'开源免费', url:'https://www.gimp.org/'},
+  {cat:'cad', kind:'入口', tag:'免费', title:'Krita', sub:'免费绘画软件，画施工示意图、剖面图', meta:'开源免费', url:'https://krita.org/'},
+  {cat:'cad', kind:'入口', tag:'免费', title:'Inkscape', sub:'免费矢量图，画标识、画图例放大不失真', meta:'开源免费', url:'https://inkscape.org/'},
+  {cat:'cad', kind:'入口', tag:'免费', title:'Blender', sub:'免费 3D，做效果图和动画都能用', meta:'开源免费', url:'https://www.blender.org/'},
+  {cat:'cad', kind:'入口', tag:'免费', title:'BricsCAD Shape', sub:'免费的 3D 概念建模，画空间关系直观', meta:'免费', url:'https://www.bricsys.com/en-intl/bricscad-shape/'},
+  {cat:'soft', kind:'入口', tag:'免费', title:'Photopea', sub:'网页版免费 PS，出门在外也能改图', meta:'免费', url:'https://www.photopea.com/'},
+  {cat:'soft', kind:'入口', tag:'免费', title:'remove.bg', sub:'免费一键抠图，产品图和证件照好用', meta:'免费额度', url:'https://www.remove.bg/'},
+  {cat:'soft', kind:'入口', tag:'免费', title:'TinyPNG', sub:'免费图片压缩，发客户微信不糊', meta:'免费', url:'https://tinypng.com/'},
+  {cat:'soft', kind:'入口', tag:'免费', title:'DaVinci Resolve 免费版', sub:'专业剪辑软件免费版，剪宣传片够专业', meta:'免费', url:'https://www.blackmagicdesign.com/products/davinciresolve'},
+  {cat:'soft', kind:'入口', tag:'免费', title:'Adobe Express 免费版', sub:'免费做海报、去背景、加字幕', meta:'免费额度', url:'https://www.adobe.com/express/'},
+  {cat:'android', kind:'入口', tag:'免费', title:'KeePassDX', sub:'开源密码管理器，工地账号密码不怕丢', meta:'开源免费', url:'https://www.keepassdx.com/'},
+  {cat:'android', kind:'入口', tag:'免费', title:'Aegis 验证器', sub:'开源两步验证，换手机也能恢复', meta:'开源免费', url:'https://github.com/beemdevelopment/Aegis'},
+  {cat:'android', kind:'入口', tag:'免费', title:'NewPipe', sub:'开源视频客户端，去广告、能后台播放', meta:'开源免费', url:'https://newpipe.net/'},
+  {cat:'android', kind:'入口', tag:'免费', title:'LibreTube', sub:'开源 YouTube 客户端，国内网络下也能凑合用', meta:'开源免费', url:'https://github.com/libre-tube/LibreTube'},
+  {cat:'health', kind:'入口', tag:'直达', title:'用药助手', sub:'查药的作用、禁忌、相互作用，比说明书清楚', meta:'国内直连', url:'https://drugs.dxy.cn/'},
+  {cat:'health', kind:'入口', tag:'直达', title:'国家药监局', sub:'查药和器械是不是正规批号，防买到假药', meta:'国内直连', url:'https://www.nmpa.gov.cn/'},
+  {cat:'ai', kind:'入口', tag:'直达', title:'Perplexity', sub:'会带来源的 AI 搜索，查资料比搜索引擎省事', meta:'需梯子', url:'https://www.perplexity.ai/'},
+  {cat:'ai', kind:'入口', tag:'直达', title:'Suno', sub:'文字生成歌曲，做视频配乐能自己出', meta:'需梯子', url:'https://suno.com/'},
+  {cat:'ai', kind:'入口', tag:'直达', title:'Mistral', sub:'欧洲开源大模型，免费额度大', meta:'需梯子', url:'https://mistral.ai/'},
+  {cat:'cloud', kind:'入口', tag:'直达', title:'GitHub Pages', sub:'免费静态网站托管，放个工具页零成本', meta:'国内可访问', url:'https://pages.github.com/'},
+  {cat:'cloud', kind:'入口', tag:'直达', title:'Cloudflare Workers', sub:'免费边缘函数，写个接口不用服务器', meta:'国内可访问', url:'https://workers.cloudflare.com/'},
+  {cat:'cloud', kind:'入口', tag:'直达', title:'Replit', sub:'在线写代码直接跑，手机也能用', meta:'需梯子', url:'https://replit.com/'},
+  {cat:'media', kind:'入口', tag:'直达', title:'喜马拉雅', sub:'免费有声书和电台，干活时听', meta:'国内直连', url:'https://www.ximalaya.com/'},
+  {cat:'media', kind:'入口', tag:'直达', title:'蜻蜓 FM', sub:'免费电台和评书', meta:'国内直连', url:'https://www.qingting.fm/'},
+  {cat:'media', kind:'入口', tag:'直达', title:'小宇宙', sub:'免费播客，讲生意和手艺的节目不少', meta:'国内直连', url:'https://www.xiaoyuzhoufm.com/'},
+  {cat:'news', kind:'入口', tag:'直达', title:'量子位', sub:'AI 行业资讯，中文里最快的一档', meta:'国内直连', url:'https://www.qbitai.com/'},
+  {cat:'news', kind:'入口', tag:'直达', title:'机器之心', sub:'AI 技术和产业深度报道', meta:'国内直连', url:'https://www.jiqizhixin.com/'},
+  {cat:'news', kind:'入口', tag:'直达', title:'少数派', sub:'效率工具和数码生活，教程写得细', meta:'国内直连', url:'https://sspai.com/'},
+  {cat:'kid', kind:'入口', tag:'直达', title:'人教点读', sub:'人教版教材配套点读，语文英语跟读用', meta:'国内直连', url:'https://www.pep.com.cn/'},
+  {cat:'kid', kind:'入口', tag:'直达', title:'口算练习·一起作业', sub:'免费口算和数学练习，按年级出题', meta:'国内直连', url:'https://www.17zuoye.com/'},
+  {cat:'kid', kind:'入口', tag:'直达', title:'宝宝巴士', sub:'免费儿歌、动画、益智游戏，幼儿园阶段够用', meta:'需App', url:'https://www.babybus.com/'},
+  {cat:'kid', kind:'入口', tag:'直达', title:'喜马拉雅 · 儿童', sub:'免费儿童故事和科普，手机就能放', meta:'国内直连', url:'https://www.ximalaya.com/ertong/'},
+  {cat:'kid', kind:'入口', tag:'直达', title:'B站 · 小学课堂', sub:'免费小学同步课，讲得比补课班有意思', meta:'国内直连', url:'https://search.bilibili.com/all?keyword=%E5%B0%8F%E5%AD%A6%E8%AF%BE%E5%A0%82'},
+  {cat:'kid', kind:'入口', tag:'直达', title:'可汗学院儿童版', sub:'免费英文数学和阅读小游戏，App 版有中文', meta:'需梯子', url:'https://www.khanacademy.org/kids'},
+  {cat:'soft', kind:'入口', tag:'免费', title:'ToDesk', sub:'国产远程控制，客户电脑出问题远程帮他看', meta:'免费版够用', url:'https://www.todesk.com/'},
+  {cat:'soft', kind:'入口', tag:'免费', title:'向日葵', sub:'远程协助老牌工具，手机控制电脑', meta:'免费版', url:'https://sunlogin.oray.com/'},
+  {cat:'soft', kind:'入口', tag:'免费', title:'RustDesk', sub:'开源自架远程工具，不经过第三方服务器', meta:'开源免费', url:'https://rustdesk.com/'},
+  {cat:'soft', kind:'入口', tag:'免费', title:'AnyDesk', sub:'远程协助国际通用，连国外设备也行', meta:'免费个人版', url:'https://anydesk.com/'},
+  {cat:'soft', kind:'入口', tag:'免费', title:'uTools', sub:'按快捷键调出各种小工具，查单位换算、算料快', meta:'免费', url:'https://www.u-tools.cn/'},
+  {cat:'asset', kind:'入口', tag:'直达', title:'Freepik', sub:'免费图片和矢量素材，每天有免费额度', meta:'需梯子', url:'https://www.freepik.com/'},
+  {cat:'asset', kind:'入口', tag:'直达', title:'Vecteezy', sub:'免费矢量图和视频素材', meta:'需梯子', url:'https://www.vecteezy.com/'},
+  {cat:'asset', kind:'入口', tag:'直达', title:'Openclipart', sub:'公共领域剪贴画，随便改随便用', meta:'国内可访问', url:'https://openclipart.org/'},
+  {cat:'asset', kind:'入口', tag:'直达', title:'Pixabay 视频', sub:'免费视频素材，做宣传片垫画面', meta:'国内可访问', url:'https://pixabay.com/videos/'},
+  {cat:'study', kind:'入口', tag:'直达', title:'国家开放大学', sub:'免试入学的开放教育，有免费公开课', meta:'国内直连', url:'https://www.ouchn.edu.cn/'},
+  {cat:'auto', kind:'入口', tag:'直达', title:'Node-RED', sub:'拖拽搭自动化，接传感器、控设备', meta:'开源免费', url:'https://nodered.org/'},
+  {cat:'auto', kind:'入口', tag:'直达', title:'Homebridge', sub:'把杂牌家电接进苹果家庭，一句话控制', meta:'开源免费', url:'https://homebridge.io/'},
+  {cat:'mp', kind:'入口', tag:'搜索', title:'公众号 · 搜「羊毛线报」', sub:'公众号里线报最快的一批，关注两三个就够用', meta:'微信里搜同名词更稳', url:'https://weixin.sogou.com/weixin?type=2&query=羊毛线报'},
+  {cat:'mp', kind:'入口', tag:'搜索', title:'公众号 · 搜「白菜价」', sub:'低价好货和满减券推送，囤耗材能省', meta:'微信里搜同名词更稳', url:'https://weixin.sogou.com/weixin?type=2&query=白菜价'},
+  {cat:'sns', kind:'入口', tag:'搜索', title:'微博 · 搜「羊毛」', sub:'实时线报，抢券消息比公众号还快', meta:'国内直连', url:'https://s.weibo.com/weibo?q=羊毛'},
+  {cat:'sns', kind:'入口', tag:'搜索', title:'快手 · 搜「水电维修」', sub:'三四线和县城同行多，接地气', meta:'国内直连', url:'https://www.kuaishou.com/search/video?searchKey=水电维修'},
+  {cat:'alt', kind:'入口', tag:'直达', title:'Open Source Alternatives', sub:'付费软件输进去，直接列出免费开源的替代清单', meta:'需梯子', url:'https://www.opensourcealternative.to/'},
+  {cat:'alt', kind:'入口', tag:'直达', title:'Awesome Mac', sub:'Mac 上的免费软件精选，中文说明', meta:'国内可访问', url:'https://github.com/jaywcjlove/awesome-mac'},
+  {cat:'alt', kind:'入口', tag:'直达', title:'GitHub Topics · awesome', sub:'各领域「神器清单」合集，搜 awesome 一堆', meta:'国内可访问', url:'https://github.com/topics/awesome'},
+  {cat:'alt', kind:'入口', tag:'直达', title:'知乎 · 软件平替', sub:'搜「平替」，看别人真实用过的替代方案', meta:'国内直连', url:'https://www.zhihu.com/search?q=%E8%BD%AF%E4%BB%B6%E5%B9%B3%E6%9B%BF'},
+  {cat:'alt', kind:'入口', tag:'直达', title:'Windows 软件替代对照', sub:'老软件停止更新了，找同类新工具', meta:'国内可访问', url:'https://alternativeto.net/platform/windows/'},
+  {cat:'auto', kind:'入口', tag:'直达', title:'AutoHotkey', sub:'Windows 一键宏，录一套操作变成快捷键', meta:'开源免费', url:'https://www.autohotkey.com/'},
+  {cat:'auto', kind:'入口', tag:'直达', title:'MacroDroid', sub:'安卓自动化，到家自动开 WiFi、记账', meta:'免费版', url:'https://www.macrodroid.com/'},
+  {cat:'auto', kind:'入口', tag:'直达', title:'Zapier', sub:'表单、邮件、表格互通，免费额度够小活', meta:'免费版', url:'https://zapier.com/'},
+  {cat:'auto', kind:'入口', tag:'直达', title:'快捷指令 · iOS', sub:'苹果自带自动化，扫码、到家自动提醒', meta:'系统自带', url:'https://support.apple.com/zh-cn/guide/shortcuts/'},
+  {cat:'asset', kind:'入口', tag:'直达', title:'Streamline', sub:'免费图标和插画包，风格统一', meta:'需梯子', url:'https://www.streamlinehq.com/'},
+  {cat:'asset', kind:'入口', tag:'直达', title:'Hero Patterns', sub:'免费 SVG 底纹，做海报背景不空', meta:'国内可访问', url:'https://heropatterns.com/'},
+  {cat:'asset', kind:'入口', tag:'直达', title:'Coolors', sub:'一键生成配色方案，做宣传图不土', meta:'国内可访问', url:'https://coolors.co/'},
+  {cat:'asset', kind:'入口', tag:'直达', title:'CSS Gradient', sub:'免费渐变背景生成器，做封面快', meta:'国内可访问', url:'https://cssgradient.io/'},
+  {cat:'game', kind:'入口', tag:'直达', title:'Steam 试玩 Demo', sub:'免费试玩区，先玩再决定买不买', meta:'国内可访问', url:'https://store.steampowered.com/demos'},
+  {cat:'game', kind:'入口', tag:'直达', title:'GameJolt 免费游戏', sub:'独立小游戏免费区，解压用', meta:'需梯子', url:'https://gamejolt.com/free-games'},
+  {cat:'game', kind:'入口', tag:'直达', title:'WeGame 免费', sub:'国产游戏平台，限免和试玩都有', meta:'国内直连', url:'https://www.wegame.com.cn/'},
+  {cat:'game', kind:'入口', tag:'直达', title:'itch.io · Game Jams', sub:'游戏创作活动作品，全免费，玩新鲜的', meta:'需梯子', url:'https://itch.io/jams'},
+  {cat:'ccert', kind:'入口', tag:'免费', title:'Microsoft Learn', sub:'微软官方免费课，学完能考免费证书', meta:'国内可访问', url:'https://learn.microsoft.com/zh-cn/training/'},
+  {cat:'ccert', kind:'入口', tag:'免费', title:'Google Digital Garage', sub:'谷歌免费营销课，结课给证书', meta:'需梯子', url:'https://learndigital.withgoogle.com/'},
+  {cat:'ccert', kind:'入口', tag:'免费', title:'AWS Skill Builder', sub:'亚马逊云免费课程，有免费徽章', meta:'国内可访问', url:'https://skillbuilder.aws/'},
+  {cat:'ccert', kind:'入口', tag:'免费', title:'Cisco Networking Academy', sub:'思科免费网络课，网络基础入门首选', meta:'国内可访问', url:'https://www.netacad.com/'},
+  {cat:'ccert', kind:'入口', tag:'免费', title:'IBM SkillsBuild', sub:'IBM 免费技能课，结业发数字证书', meta:'需梯子', url:'https://skillsbuild.org/'},
+  {cat:'ccert', kind:'入口', tag:'免费', title:'DeepLearning.AI', sub:'吴恩达免费短课，AI 入门够用', meta:'需梯子', url:'https://www.deeplearning.ai/short-courses/'},
+  {cat:'ccert', kind:'入口', tag:'免费', title:'fast.ai', sub:'免费深度学习实战课，配套代码全给', meta:'需梯子', url:'https://www.fast.ai/'},
+  {cat:'ccert', kind:'入口', tag:'免费', title:'Kaggle Learn', sub:'免费数据科学微课，几小时一节课', meta:'国内可访问', url:'https://www.kaggle.com/learn'},
+  {cat:'tool', kind:'入口', tag:'免费', title:'iLovePDF', sub:'免费在线合并、拆分、压缩 PDF，不要装软件', meta:'免费额度', url:'https://www.ilovepdf.com/zh-cn'},
+  {cat:'tool', kind:'入口', tag:'免费', title:'iLoveIMG', sub:'免费图片压缩、批量改尺寸、转格式', meta:'免费额度', url:'https://www.iloveimg.com/zh-cn'},
+  {cat:'tool', kind:'入口', tag:'免费', title:'PDF24 Tools', sub:'全免费无限制的 PDF 工具箱', meta:'免费', url:'https://tools.pdf24.org/zh/'},
+  {cat:'tool', kind:'入口', tag:'免费', title:'123apps', sub:'免费在线视频剪辑、转格式、录音', meta:'免费', url:'https://123apps.com/cn/'},
+  {cat:'tool', kind:'入口', tag:'免费', title:'CloudConvert', sub:'免费额度转格式，视频音频文档都行', meta:'免费额度', url:'https://cloudconvert.com/'},
+  {cat:'acct', kind:'入口', tag:'免费', title:'Zoho Mail 免费版', sub:'免费企业邮箱，能绑自己域名', meta:'免费版', url:'https://www.zoho.com.cn/mail/'},
+  {cat:'acct', kind:'入口', tag:'免费', title:'腾讯企业邮箱免费版', sub:'免费企业邮箱，微信能收提醒', meta:'免费版', url:'https://work.weixin.qq.com/mail/'},
+  {cat:'acct', kind:'入口', tag:'免费', title:'FreeDNS', sub:'免费二级域名和动态 DNS，自己搭服务用', meta:'免费', url:'https://freedns.afraid.org/'},
+  {cat:'acct', kind:'入口', tag:'免费', title:'Cloudflare 免费 DNS', sub:'免费域名解析和 CDN，小站够用', meta:'免费', url:'https://www.cloudflare.com/'},
+  {cat:'acct', kind:'入口', tag:'免费', title:'ZeroSSL', sub:'免费 SSL 证书，网站挂锁用', meta:'免费', url:'https://zerossl.com/'},
+  {cat:'acct', kind:'入口', tag:'免费', title:'public-apis', sub:'免费 API 大全，做小工具找数据源', meta:'开源免费', url:'https://github.com/public-apis/public-apis'},
+  {cat:'media', kind:'入口', tag:'免费', title:'1905 电影网', sub:'电影频道官方，老片和经典片免费看', meta:'国内直连', url:'https://www.1905.com/'},
+  {cat:'media', kind:'入口', tag:'免费', title:'AcFun', sub:'免费番剧和老视频，二次元向', meta:'国内直连', url:'https://www.acfun.cn/'},
+  {cat:'media', kind:'入口', tag:'免费', title:'Tubi', sub:'免费看电影美剧，带广告，需梯子', meta:'需梯子', url:'https://tubitv.com/'},
+  {cat:'media', kind:'入口', tag:'免费', title:'Pluto TV', sub:'免费直播频道和电影，全免费', meta:'需梯子', url:'https://pluto.tv/'},
+  {cat:'media', kind:'入口', tag:'免费', title:'Kanopy', sub:'用图书馆卡免费看好片，纪录片强', meta:'需梯子', url:'https://www.kanopy.com/'},
+  {cat:'media', kind:'入口', tag:'免费', title:'Standard Ebooks', sub:'免费正版电子书，排版比古登堡好', meta:'国内可访问', url:'https://standardebooks.org/'},
+  {cat:'media', kind:'入口', tag:'免费', title:'维基文库', sub:'免费古籍和文献原文，公版书全', meta:'需梯子', url:'https://zh.wikisource.org/'},
+  {cat:'asset', kind:'入口', tag:'免费', title:'阿里巴巴普惠体', sub:'免费商用中文字体，做海报不担心版权', meta:'国内直连', url:'https://www.iconfont.cn/fonts/'},
+  {cat:'asset', kind:'入口', tag:'免费', title:'站酷系列字体', sub:'站酷高端黑、酷黑等，免费商用', meta:'国内直连', url:'https://www.zcool.com.cn/special/zcoolfonts/'},
+  {cat:'asset', kind:'入口', tag:'免费', title:'得意黑', sub:'开源中文字体，标题很抓眼', meta:'国内可访问', url:'https://github.com/atelier-anchor/smiley-sans'},
+  {cat:'asset', kind:'入口', tag:'免费', title:'霞鹜文楷', sub:'开源中文字体，读书看文档舒服', meta:'国内可访问', url:'https://github.com/lxgw/LxgwWenKai'},
+  {cat:'net', kind:'入口', tag:'免费', title:'腾讯微云', sub:'免费 10 G 空间，微信文件直接转存', meta:'免费', url:'https://www.weiyun.com/'},
+  {cat:'net', kind:'入口', tag:'免费', title:'OneDrive 免费版', sub:'微软免费 5 G，Office 里能直接存', meta:'免费', url:'https://onedrive.live.com/'},
+  {cat:'net', kind:'入口', tag:'免费', title:'Google Drive 免费版', sub:'免费 15 G，配 Gmail 用方便', meta:'需梯子', url:'https://drive.google.com/'},
+  {cat:'net', kind:'入口', tag:'免费', title:'MEGA 免费版', sub:'免费 20 G，加密存储，传大文件不收钱', meta:'需梯子', url:'https://mega.io/'},
+  {cat:'net', kind:'入口', tag:'免费', title:'pCloud 免费版', sub:'免费 10 G，瑞士公司，速度稳', meta:'需梯子', url:'https://www.pcloud.com/'},
+  {cat:'net', kind:'入口', tag:'免费', title:'iCloud 免费版', sub:'苹果免费 5 G，照片自动备份', meta:'免费', url:'https://www.icloud.com/'},
+  {cat:'svc', kind:'入口', tag:'免费', title:'国家基本公共卫生服务', sub:'65 岁以上每年免费体检，社区卫生中心就能做', meta:'免费', url:'https://www.nhc.gov.cn/'},
+  {cat:'svc', kind:'入口', tag:'免费', title:'人社部 · 免费技能培训', sub:'政府补贴的免费培训，水电、电工类都有班', meta:'免费', url:'https://www.mohrss.gov.cn/'},
+  {cat:'svc', kind:'入口', tag:'免费', title:'12348 公共法律服务', sub:'免费法律咨询和法律援助，欠薪纠纷能用', meta:'免费', url:'https://www.12348.gov.cn/'},
+  {cat:'study', kind:'入口', tag:'免费', title:'OfficePLUS 模板库', sub:'微软官方免费 Word/PPT/Excel 模板', meta:'免费', url:'https://www.officeplus.cn/'},
+  {cat:'study', kind:'入口', tag:'免费', title:'Duolingo 免费版', sub:'免费学英语，每天几分钟，闯关式', meta:'免费', url:'https://www.duolingo.com/'},
+  {cat:'study', kind:'入口', tag:'免费', title:'BBC Learning English', sub:'BBC 免费英语课程，听力材料地道', meta:'需梯子', url:'https://www.bbc.co.uk/learningenglish'},
+  {cat:'study', kind:'入口', tag:'免费', title:'VOA Learning English', sub:'美国之音慢速英语，免费带文稿', meta:'需梯子', url:'https://learningenglish.voanews.com/'},
+  {cat:'media', kind:'入口', tag:'免费', title:'YouTube 音频库', sub:'免费配乐和音效，做视频不担心版权', meta:'需梯子', url:'https://www.youtube.com/audiolibrary'},
+  {cat:'media', kind:'入口', tag:'免费', title:'七猫免费小说', sub:'全站免费小说，看广告就行', meta:'国内直连', url:'https://www.qimao.com/'},
+  {cat:'media', kind:'入口', tag:'免费', title:'B站漫画 · 免费区', sub:'正版漫画免费看，更新快', meta:'国内直连', url:'https://manga.bilibili.com/'},
+  {cat:'media', kind:'入口', tag:'免费', title:'快看漫画 · 免费', sub:'免费漫画区，国漫最多', meta:'国内直连', url:'https://www.kuaikanmanhua.com/'},
+  {cat:'media', kind:'入口', tag:'免费', title:'咪咕阅读 · 免费', sub:'运营商自带免费书库', meta:'国内直连', url:'https://www.cmread.com/'},
+  {cat:'android', kind:'入口', tag:'免费', title:'AntennaPod', sub:'开源播客播放器，免费无广告，能离线下载', meta:'开源免费', url:'https://antennapod.org/'},
+  {cat:'android', kind:'入口', tag:'免费', title:'Seal', sub:'开源视频下载器，把网上的视频存本地', meta:'开源免费', url:'https://github.com/JunkFood02/Seal'},
+  {cat:'android', kind:'入口', tag:'免费', title:'Material Files', sub:'开源文件管理器，干净不弹广告', meta:'开源免费', url:'https://github.com/zhanghai/MaterialFiles'},
+  {cat:'android', kind:'入口', tag:'免费', title:'Fossify 套件', sub:'开源计算器、日历、相册全套，替代系统自带广告应用', meta:'开源免费', url:'https://www.fossify.org/'},
+  {cat:'pc', kind:'入口', tag:'免费', title:'PortableApps', sub:'绿色便携软件合集，U 盘带走不装注册表', meta:'开源免费', url:'https://portableapps.com/'},
+  {cat:'pc', kind:'入口', tag:'免费', title:'NirSoft 小工具', sub:'上百个免费系统小工具，查网络、查注册表', meta:'免费', url:'https://www.nirsoft.net/'},
+  {cat:'pc', kind:'入口', tag:'免费', title:'Flathub', sub:'Linux 上最大的免费应用商店，几千个开源软件', meta:'开源免费', url:'https://flathub.org/'},
+  {cat:'pc', kind:'入口', tag:'免费', title:'Penpot', sub:'开源在线设计工具，替代 Figma，不收费', meta:'开源免费', url:'https://penpot.app/'},
+  {cat:'ai', kind:'入口', tag:'免费', title:'必应图像创建', sub:'微软免费 AI 绘图，登录就能生成', meta:'免费', url:'https://www.bing.com/images/create'},
+  {cat:'ai', kind:'入口', tag:'免费', title:'Leonardo AI', sub:'免费额度每天刷新，出图质量不错', meta:'免费额度', url:'https://leonardo.ai/'},
+  {cat:'ai', kind:'入口', tag:'免费', title:'TTSMaker', sub:'免费文字转语音，几十种音色商用免费', meta:'免费', url:'https://ttsmaker.com/'},
+  {cat:'ai', kind:'入口', tag:'免费', title:'ElevenLabs 免费版', sub:'免费语音合成额度，配音很自然', meta:'免费额度', url:'https://elevenlabs.io/'},
+  {cat:'ai', kind:'入口', tag:'免费', title:'即梦 AI', sub:'国内免费积分生成图片和视频，剪映同家', meta:'免费积分', url:'https://jimeng.jianying.com/'},
+  {cat:'ai', kind:'入口', tag:'免费', title:'可灵 AI', sub:'快手免费积分做视频，中文提示词就行', meta:'免费积分', url:'https://klingai.kuaishou.com/'},
+  {cat:'game', kind:'入口', tag:'免费', title:'Ubisoft 免费游戏', sub:'育碧官方免费游戏页，偶尔送大作', meta:'需梯子', url:'https://free.ubisoft.com/'},
+  {cat:'file', kind:'入口', tag:'免费', title:'imgbb 图床', sub:'免费无限图床，发帖挂图不占手机空间', meta:'需梯子', url:'https://imgbb.com/'},
+  {cat:'cloud', kind:'入口', tag:'免费', title:'Neon 免费数据库', sub:'免费 Postgres 数据库，小项目够跑很久', meta:'免费额度', url:'https://neon.tech/'},
+  {cat:'cloud', kind:'入口', tag:'免费', title:'Resend 免费邮件', sub:'每天免费发 100 封，做通知够用', meta:'免费额度', url:'https://resend.com/'},
+  {cat:'cloud', kind:'入口', tag:'免费', title:'Brevo 免费版', sub:'免费邮件和短信额度，做通知提醒', meta:'免费额度', url:'https://www.brevo.com/'},
+  {cat:'video', kind:'入口', tag:'免费', title:'Screenity', sub:'免费录屏插件，录教程不加水印', meta:'开源免费', url:'https://screenity.io/'},
+  {cat:'media', kind:'入口', tag:'免费', title:'ManyBooks', sub:'免费电子书库，几万本公版书可下', meta:'需梯子', url:'https://manybooks.net/'},
+  {cat:'study', kind:'入口', tag:'免费', title:'Open Textbook Library', sub:'免费大学教材库，几千本英文原版教科书', meta:'需梯子', url:'https://open.umn.edu/opentextbooks'},
+  {cat:'sns', kind:'入口', tag:'搜索', title:'B站 · 搜「白嫖」', sub:'网友实测的免费资源合集，比自己搜省事', meta:'国内直连', url:'https://search.bilibili.com/all?keyword=白嫖'},
+  {cat:'data', kind:'入口', tag:'低月租', title:'移动 · 8元保号套餐', sub:'App 里「我的-套餐变更」能改到 8 元/月，含 30 分钟通话', meta:'网页办不了就进 App', url:'https://www.10086.cn/'},
+  {cat:'data', kind:'入口', tag:'低月租', title:'联通 · 8元保号套餐', sub:'老卡降到 8 元/月，保留号码专用，App 或打 10010 转人工', meta:'国内直连', url:'https://www.10010.com/'},
+  {cat:'data', kind:'入口', tag:'低月租', title:'电信 · 5元/19元卡', sub:'电信最低可到 5 元档，19 元档带流量，营业厅 App 可办', meta:'国内直连', url:'https://www.189.cn/'},
+  {cat:'data', kind:'入口', tag:'低月租', title:'广电 · 19元套餐', sub:'192 号段，19 元/月带流量，新卡线上直接办', meta:'国内直连', url:'https://www.10099.com.cn/'},
+  {cat:'data', kind:'入口', tag:'免费领', title:'京东 · 0元领流量卡', sub:'很多卡卡费 0 元、包邮、首月 0 元，搜「流量卡」按销量看', meta:'京东App/网页', url:'https://search.jd.com/Search?keyword=流量卡'},
+  {cat:'data', kind:'入口', tag:'免费领', title:'淘宝 · 0元流量卡', sub:'同样 0 元领卡包邮，认准「首月免费」再下单', meta:'淘宝内', url:'https://s.taobao.com/search?q=流量卡'},
+  {cat:'data', kind:'入口', tag:'搜索', title:'什么值得买 · 搜「保号套餐」', sub:'别人实测降档成功的帖子，照着操作最省事', meta:'国内直连', url:'https://search.smzdm.com/?c=home&s=保号套餐'},
+  {cat:'data', kind:'入口', tag:'搜索', title:'B站 · 搜「8元保号套餐」', sub:'视频教程，一步步教你怎么跟客服说要降档', meta:'国内直连', url:'https://search.bilibili.com/all?keyword=8元保号套餐'},
+  {cat:'data', kind:'入口', tag:'搜索', title:'知乎 · 搜「低月租卡」', sub:'19 元、29 元档的对比和避坑，先看再办', meta:'国内直连', url:'https://www.zhihu.com/search?type=content&q=低月租卡'},
+  {cat:'asset', kind:'入口', tag:'免费', title:'Burst · 免费商用图', sub:'Shopify 出的图库，电商、海报、公众号配图直接下', meta:'需梯子', url:'https://burst.shopify.com/'},
+  {cat:'asset', kind:'入口', tag:'免费', title:'Kaboompics', sub:'生活场景图特别多，免费可商用，带配色方案', meta:'需梯子', url:'https://kaboompics.com/'},
+  {cat:'asset', kind:'入口', tag:'免费', title:'ISO Republic', sub:'免费高清照片+视频，不用署名', meta:'需梯子', url:'https://isorepublic.com/'},
+  {cat:'asset', kind:'入口', tag:'免费', title:'Foodiesfeed', sub:'全是美食图，做饭、餐饮、菜谱配图用', meta:'需梯子', url:'https://www.foodiesfeed.com/'},
+  {cat:'asset', kind:'入口', tag:'免费', title:'Coverr · 免费视频', sub:'免费可商用空镜视频，做短视频开头结尾正好', meta:'需梯子', url:'https://coverr.co/'},
+  {cat:'asset', kind:'入口', tag:'免费', title:'Phosphor Icons', sub:'一万多个图标，网页、PPT、海报随便用', meta:'国内可访问', url:'https://phosphoricons.com/'},
+  {cat:'asset', kind:'入口', tag:'免费', title:'Tabler Icons', sub:'四千多个线性图标，开源可商用，SVG 直接下', meta:'国内可访问', url:'https://tabler.io/icons'},
+  {cat:'asset', kind:'入口', tag:'免费', title:'Font Awesome 免费版', sub:'最常用的图标字体，免费版够日常用', meta:'需梯子', url:'https://fontawesome.com/download'},
+  {cat:'net', kind:'入口', tag:'免费', title:'123 云盘', sub:'注册就白给 2T 空间，上传下载不限速', meta:'国内直连', url:'https://www.123pan.com/'},
+  {cat:'net', kind:'入口', tag:'免费', title:'蓝奏云', sub:'不限容量不限速，小文件分享最好用（单文件 100M 内）', meta:'国内直连', url:'https://www.lanzou.com/'},
+  {cat:'net', kind:'入口', tag:'免费', title:'夸克网盘', sub:'免费送 10G，手机端签到还能再涨', meta:'国内直连', url:'https://pan.quark.cn/'},
+  {cat:'net', kind:'入口', tag:'免费额度', title:'Box 免费 10G', sub:'国外老牌网盘，免费 10G，能在线预览', meta:'需梯子', url:'https://www.box.com/pricing'},
+  {cat:'net', kind:'入口', tag:'免费额度', title:'Dropbox 免费 2G', sub:'老牌，2G 免费，跨设备同步稳', meta:'需梯子', url:'https://www.dropbox.com/plans'},
+  {cat:'pc', kind:'入口', tag:'开源免费', title:'VS Code', sub:'微软的免费代码编辑器，写脚本、改配置都能用', meta:'国内可访问', url:'https://code.visualstudio.com/'},
+  {cat:'pc', kind:'入口', tag:'开源免费', title:'Notepad++', sub:'记事本升级版，打开大文件不卡，写代码也顺手', meta:'国内可访问', url:'https://notepad-plus-plus.org/'},
+  {cat:'pc', kind:'入口', tag:'开源免费', title:'qBittorrent', sub:'免费无广告的下载工具，BT 磁力都能下', meta:'国内可访问', url:'https://www.qbittorrent.org/'},
+  {cat:'pc', kind:'入口', tag:'免费', title:'MPC-HC', sub:'极轻播放器，什么格式都能放，老电脑也流畅', meta:'国内可访问', url:'https://mpc-hc.org/'},
+  {cat:'pc', kind:'入口', tag:'免费', title:'IrfanView', sub:'看图神器，批量改名、转格式、压图都行', meta:'国内可访问', url:'https://www.irfanview.com/'},
+  {cat:'pc', kind:'入口', tag:'免费', title:'Free Download Manager', sub:'免费下载器，多线程加速，还能下视频', meta:'国内可访问', url:'https://www.freedownloadmanager.org/'},
+  {cat:'pc', kind:'入口', tag:'免费', title:'Bitwarden', sub:'开源密码管理器，免费版够用，密码不再记纸上', meta:'国内可访问', url:'https://bitwarden.com/'},
+  {cat:'pc', kind:'入口', tag:'开源免费', title:'Shotcut', sub:'免费视频剪辑，不水印不限时长，装机备一个', meta:'国内可访问', url:'https://www.shotcut.org/'},
+  {cat:'pc', kind:'入口', tag:'开源免费', title:'Kdenlive', sub:'开源剪辑软件，多轨道、调色都能干', meta:'国内可访问', url:'https://kdenlive.org/'},
+  {cat:'ai', kind:'入口', tag:'免费', title:'Google Gemini 免费版', sub:'谷歌的 AI，免费版能读图、能写代码', meta:'需梯子', url:'https://gemini.google.com/'},
+  {cat:'ai', kind:'入口', tag:'免费', title:'腾讯元宝', sub:'腾讯自家 AI，免费不限次数，能读公众号和文件', meta:'国内直连', url:'https://yuanbao.tencent.com/'},
+  {cat:'ai', kind:'入口', tag:'免费', title:'豆包', sub:'字节的 AI，免费，语音、图片、写东西都行', meta:'国内直连', url:'https://www.doubao.com/'},
+  {cat:'ai', kind:'入口', tag:'免费', title:'智谱清言', sub:'国产大模型，免费版日常够用，能传文档', meta:'国内直连', url:'https://chatglm.cn/'},
+  {cat:'ai', kind:'入口', tag:'免费', title:'Microsoft Copilot', sub:'微软 AI，免费版带联网搜索和画图', meta:'需梯子', url:'https://copilot.microsoft.com/'},
+  {cat:'cloud', kind:'入口', tag:'免费额度', title:'Cloudflare R2', sub:'白给 10G 存储 + 每月免费读写额度，做图床网盘都行', meta:'国内可访问', url:'https://www.cloudflare.com/developer-platform/r2/'},
+  {cat:'cloud', kind:'入口', tag:'免费额度', title:'AWS 免费层', sub:'亚马逊云免费套餐，12 个月免费小机器+数据库', meta:'需信用卡验证', url:'https://aws.amazon.com/free/'},
+  {cat:'cloud', kind:'入口', tag:'免费额度', title:'Google Cloud 免费层', sub:'谷歌云免费额度，跑小项目够了', meta:'需信用卡验证', url:'https://cloud.google.com/free'},
+  {cat:'cloud', kind:'入口', tag:'免费额度', title:'Modal 免费算力', sub:'每月白给几十美元算力，跑 AI 模型不用买显卡', meta:'需梯子', url:'https://modal.com/'},
+  {cat:'acct', kind:'入口', tag:'免费', title:'Gmail 免费', sub:'15G 免费邮箱，注册海外服务都用它', meta:'需梯子', url:'https://mail.google.com/'},
+  {cat:'acct', kind:'入口', tag:'免费', title:'Outlook 免费', sub:'微软免费邮箱，和 Office 网页版绑一起', meta:'国内可访问', url:'https://outlook.com/'},
+  {cat:'acct', kind:'入口', tag:'免费', title:'Proton Mail 免费', sub:'加密邮箱，免费 1G，注册不用手机号', meta:'需梯子', url:'https://proton.me/mail'},
+  {cat:'acct', kind:'入口', tag:'免费额度', title:'MongoDB Atlas 免费', sub:'白给 512M 云数据库，做小项目不用买服务器', meta:'国内可访问', url:'https://www.mongodb.com/atlas'},
+  {cat:'acct', kind:'入口', tag:'免费额度', title:'Redis Cloud 免费', sub:'免费 30M 内存数据库，够练手和小工具用', meta:'国内可访问', url:'https://redis.io/cloud/'},
+  {cat:'tool', kind:'入口', tag:'免费', title:'TinyWow', sub:'一百多种免费在线小工具，PDF、图片、写作都有', meta:'需梯子', url:'https://tinywow.com/'},
+  {cat:'tool', kind:'入口', tag:'免费额度', title:'Convertio', sub:'什么格式都能转，免费版每天有额度', meta:'国内可访问', url:'https://convertio.co/'},
+  {cat:'tool', kind:'入口', tag:'免费额度', title:'Smallpdf', sub:'PDF 合并、压缩、转 Word，免费额度够日常', meta:'国内可访问', url:'https://smallpdf.com/'},
+  {cat:'study', kind:'入口', tag:'免费', title:'GitHub Skills', sub:'GitHub 官方免费实操课，学完直接给你练手仓库', meta:'国内可访问', url:'https://github.com/skills'},
+  {cat:'study', kind:'入口', tag:'免费', title:'Saylor Academy', sub:'免费大学课程，还能免费考证书', meta:'需梯子', url:'https://www.saylor.org/'},
+  {cat:'ccert', kind:'入口', tag:'免费', title:'HubSpot Academy', sub:'营销、建站免费课，学完发免费证书', meta:'需梯子', url:'https://academy.hubspot.com/'},
+  {cat:'ccert', kind:'入口', tag:'免费', title:'Alison', sub:'几千门免费课，学完给免费电子证书', meta:'需梯子', url:'https://alison.com/'},
+  {cat:'video', kind:'入口', tag:'免费', title:'Clipchamp', sub:'微软的免费在线剪辑，不水印，模板多', meta:'需梯子', url:'https://clipchamp.com/'},
+  {cat:'video', kind:'入口', tag:'免费额度', title:'腾讯智影', sub:'免费数字人、免费转字幕、免费配音', meta:'国内直连', url:'https://zenvideo.qq.com/'},
+  {cat:'media', kind:'入口', tag:'免费', title:'LibriVox 免费有声书', sub:'几万本公版书真人朗读，全免费下载', meta:'需梯子', url:'https://librivox.org/'},
+  {cat:'media', kind:'入口', tag:'免费', title:'云听 · 央广', sub:'央广官方，广播、评书、相声免费听', meta:'国内直连', url:'https://www.yuntingai.com/'},
+  {cat:'media', kind:'入口', tag:'免费', title:'国家公共文化云', sub:'文化部官方，免费看演出、展览、公开课', meta:'国内直连', url:'https://www.culturedc.cn/'},
+  {cat:'android', kind:'入口', tag:'开源免费', title:'Droid-ify', sub:'F-Droid 更好用的客户端，开源 App 一键装', meta:'国内可访问', url:'https://f-droid.org/packages/com.looker.droidify/'},
+  {cat:'android', kind:'入口', tag:'开源免费', title:'Neo Store', sub:'新一代开源应用商店，界面干净无广告', meta:'国内可访问', url:'https://f-droid.org/packages/io.github.neumorphic.neostore/'},
+  {cat:'android', kind:'入口', tag:'开源免费', title:'Open Camera', sub:'开源相机，参数全手动，比自带相机能调', meta:'国内可访问', url:'https://f-droid.org/packages/com.github.axet.camera/'},
+  {cat:'game', kind:'入口', tag:'免费', title:'Epic 免费游戏专区', sub:'每周四晚更新，当周免费领、领了永久是你的', meta:'需梯子', url:'https://store.epicgames.com/zh-CN/free-games'},
+  {cat:'game', kind:'入口', tag:'免费', title:'4399 小游戏', sub:'网页小游戏，不用下载打开就玩', meta:'国内直连', url:'https://www.4399.com/'},
+  {cat:'health', kind:'入口', tag:'免费', title:'国家医保服务平台', sub:'官方查医保余额、报销记录、异地备案，全免费', meta:'国内直连', url:'https://fuwu.nhsa.gov.cn/'},
+  {cat:'acct', kind:'入口', tag:'免费', title:'eu.org 免费域名', sub:'白给永久免费二级域名，申请后永久不用续费', meta:'需邮箱收验证', url:'https://nic.eu.org/'},
+  {cat:'acct', kind:'入口', tag:'免费', title:'FreeSSL 免费证书', sub:'国内可申请的免费 HTTPS 证书，一年一签', meta:'国内直连', url:'https://freessl.cn/'},
+  {cat:'acct', kind:'入口', tag:'免费', title:'Dynv6 免费 DDNS', sub:'家里路由器、NAS 外网访问用，免费解析', meta:'国内可访问', url:'https://dynv6.com/'},
+  {cat:'acct', kind:'入口', tag:'免费', title:'No-IP 免费 DDNS', sub:'老牌动态域名，免费版一条够家用', meta:'需梯子', url:'https://www.noip.com/'},
+  {cat:'cloud', kind:'入口', tag:'免费', title:'Cloudflare 免费 CDN', sub:'白用全球加速和防打，免费套餐够小站用', meta:'国内可访问', url:'https://www.cloudflare.com/application-services/products/cdn/'},
+  {cat:'cloud', kind:'入口', tag:'免费', title:'jsDelivr 免费 CDN', sub:'开源项目静态资源加速，永久免费不限流量', meta:'国内可访问', url:'https://www.jsdelivr.com/'},
+  {cat:'cloud', kind:'入口', tag:'免费', title:'unpkg 免费 CDN', sub:'npm 包直接用链接引用，做网页零成本', meta:'国内可访问', url:'https://unpkg.com/'},
+  {cat:'cloud', kind:'入口', tag:'免费', title:'Cloudflare Pages', sub:'免费静态网站托管，白给无限流量和 HTTPS', meta:'国内可访问', url:'https://pages.cloudflare.com/'},
+  {cat:'cloud', kind:'入口', tag:'免费额度', title:'GitHub Codespaces', sub:'每月白给 60 小时云开发环境，不用装环境', meta:'国内可访问', url:'https://github.com/features/codespaces'},
+  {cat:'svc', kind:'入口', tag:'免费', title:'中国疾控中心', sub:'免费查疫苗接种程序、疫情通报、健康科普', meta:'国内直连', url:'https://www.chinacdc.cn/'},
+  {cat:'study', kind:'入口', tag:'免费', title:'MDN 网页开发文档', sub:'前端最权威的免费教程，照着做就能上手', meta:'国内可访问', url:'https://developer.mozilla.org/zh-CN/'},
+  {cat:'study', kind:'入口', tag:'免费', title:'W3Schools', sub:'网页、SQL、Python 免费边学边练，自带在线运行', meta:'需梯子', url:'https://www.w3schools.com/'},
+  {cat:'study', kind:'入口', tag:'免费', title:'国家哲社文献中心', sub:'几千万篇免费论文、期刊，写材料查资料够用', meta:'需注册', url:'https://www.ncpssd.org/'},
+  {cat:'tool', kind:'入口', tag:'免费', title:'regex101 正则测试', sub:'正则写不对就粘贴进去，实时告诉错在哪', meta:'国内可访问', url:'https://regex101.com/'},
+  {cat:'tool', kind:'入口', tag:'免费', title:'JSON 在线解析', sub:'接口返回的数据粘进去就格式化，看得清', meta:'国内直连', url:'https://www.json.cn/'},
+  {cat:'tool', kind:'入口', tag:'免费', title:'Squoosh 免费压图', sub:'谷歌出的在线压图，照片压到几百 K 不糊', meta:'国内可访问', url:'https://squoosh.app/'},
+  {cat:'tool', kind:'入口', tag:'免费', title:'Dillinger 在线 Markdown', sub:'打开网页就写，右边实时预览，能导 PDF', meta:'需梯子', url:'https://dillinger.io/'},
+  {cat:'asset', kind:'入口', tag:'免费', title:'MiSans 小米字体', sub:'小米官方免费商用字体，做海报标题很好看', meta:'国内直连', url:'https://hyperos.mi.com/font/zh/'},
+  {cat:'asset', kind:'入口', tag:'免费', title:'Pixabay 免费音乐', sub:'几万首免费可商用 BGM，短视频配乐直接下', meta:'国内可访问', url:'https://pixabay.com/music/'},
+  {cat:'asset', kind:'入口', tag:'免费', title:'Open Doodles 免费插画', sub:'手绘风小图，开源可商用，做 PPT 配图洋气', meta:'需梯子', url:'https://www.opendoodles.com/'},
+  {cat:'pc', kind:'入口', tag:'免费', title:'WizTree', sub:'查哪个文件夹吃硬盘，几秒扫完，C 盘满了就用它', meta:'国内可访问', url:'https://wiztreefree.com/'},
+  {cat:'pc', kind:'入口', tag:'免费', title:'CrystalDiskMark', sub:'测硬盘真实速度，买硬盘、装系统前后各测一次', meta:'国内可访问', url:'https://crystalmark.info/en/software/crystaldiskmark/'},
+  {cat:'pc', kind:'入口', tag:'免费', title:'Greenshot', sub:'免费截图+标注，比系统自带好用，做完图直接贴出来', meta:'国内可访问', url:'https://getgreenshot.org/'},
+  {cat:'pc', kind:'入口', tag:'开源免费', title:'PeaZip', sub:'免费压缩解压，7z/rar/zip 全支持，没广告', meta:'国内可访问', url:'https://peazip.github.io/'},
+  {cat:'pc', kind:'入口', tag:'开源免费', title:'Balena Etcher', sub:'做启动 U 盘最简单，选镜像选盘一键烧', meta:'国内可访问', url:'https://etcher.balena.io/'},
+  {cat:'pc', kind:'入口', tag:'开源免费', title:'Optimizer', sub:'Windows 一键优化：关遥测、清垃圾、减开机项', meta:'国内可访问', url:'https://github.com/hellzerg/optimizer'},
+  {cat:'pc', kind:'入口', tag:'开源免费', title:'OpenShot', sub:'免费视频剪辑，电脑配置低也能跑', meta:'国内可访问', url:'https://www.openshot.org/'},
+  {cat:'android', kind:'入口', tag:'开源免费', title:'Shizuku', sub:'免 root 给 App 授权，很多系统限制一扫而空', meta:'国内可访问', url:'https://shizuku.rikka.app/'},
+  {cat:'android', kind:'入口', tag:'开源免费', title:'AdAway', sub:'免 root 去广告，网页和 App 里的广告都能拦', meta:'国内可访问', url:'https://adaway.org/'},
+  {cat:'android', kind:'入口', tag:'开源免费', title:'OpenBoard 输入法', sub:'开源输入法，不联网、不上传你打的字', meta:'国内可访问', url:'https://f-droid.org/packages/org.dslul.openboard/'},
+  {cat:'android', kind:'入口', tag:'开源免费', title:'KernelSU', sub:'进阶玩家用：免改 boot 拿 root 权限', meta:'国内可访问', url:'https://kernelsu.org/'},
+  {cat:'net', kind:'入口', tag:'免费', title:'TeraBox 免费 2T', sub:'注册白给 2T 空间，追剧存资料都够', meta:'需梯子', url:'https://www.terabox.com/'},
+  {cat:'pc', kind:'入口', tag:'开源免费', title:'Godot 引擎', sub:'完全免费开源做 2D/3D 游戏，导出手机游戏也不收费', meta:'国内可访问', url:'https://godotengine.org/'},
+  {cat:'pc', kind:'入口', tag:'免费', title:'Unity 个人版', sub:'个人开发免费，年收入低于门槛不用交钱', meta:'需梯子', url:'https://unity.com/download'},
+  {cat:'pc', kind:'入口', tag:'免费', title:'Unreal Engine', sub:'游戏引擎免费，只在游戏卖钱后分成', meta:'需梯子', url:'https://www.unrealengine.com/zh-CN'},
+  {cat:'pc', kind:'入口', tag:'免费', title:'GDevelop', sub:'拖拽就能做小游戏，不写代码也能出成品', meta:'需梯子', url:'https://gdevelop.io/'},
+  {cat:'pc', kind:'入口', tag:'开源免费', title:'Defold', sub:'轻量游戏引擎，免费无分成，做小游戏很省事', meta:'需梯子', url:'https://defold.com/'},
+  {cat:'pc', kind:'入口', tag:'开源免费', title:'LÖVE', sub:'用 Lua 写 2D 小游戏，几行代码就能跑起来', meta:'国内可访问', url:'https://love2d.org/'},
+  {cat:'pc', kind:'入口', tag:'开源免费', title:'RenPy 视觉小说引擎', sub:'做互动小说、文字游戏，免费可商用', meta:'国内可访问', url:'https://www.renpy.org/'},
+  {cat:'pc', kind:'入口', tag:'开源免费', title:'Twine 文字游戏', sub:'不写代码做文字冒险游戏，网页直接发布', meta:'国内可访问', url:'https://twinery.org/'},
+  {cat:'pc', kind:'入口', tag:'免费', title:'Zed 编辑器', sub:'启动飞快的新编辑器，免费开源，协作编程也好用', meta:'需梯子', url:'https://zed.dev/'},
+  {cat:'pc', kind:'入口', tag:'免费', title:'IntelliJ IDEA 社区版', sub:'Java/Kotlin 开发免费版，不花钱也能写', meta:'国内可访问', url:'https://www.jetbrains.com/idea/download/'},
+  {cat:'pc', kind:'入口', tag:'免费', title:'Android Studio', sub:'谷歌官方安卓开发工具，完全免费', meta:'国内可访问', url:'https://developer.android.com/studio'},
+  {cat:'pc', kind:'入口', tag:'开源免费', title:'Git', sub:'版本管理必备，免费开源，改坏了能回退', meta:'国内可访问', url:'https://git-scm.com/'},
+  {cat:'pc', kind:'入口', tag:'免费', title:'GitHub Desktop', sub:'图形化 Git 客户端，不用敲命令也能提交代码', meta:'国内可访问', url:'https://desktop.github.com/'},
+  {cat:'pc', kind:'入口', tag:'开源免费', title:'DBeaver', sub:'免费连各种数据库（MySQL、SQLite 都行）', meta:'国内可访问', url:'https://dbeaver.io/'},
+  {cat:'pc', kind:'入口', tag:'开源免费', title:'Hoppscotch', sub:'免费测接口的工具，网页打开就用', meta:'国内可访问', url:'https://hoppscotch.io/'},
+  {cat:'pc', kind:'入口', tag:'免费', title:'Anki 记忆卡', sub:'背单词、背规范最好用的免费记忆软件', meta:'国内可访问', url:'https://apps.ankiweb.net/'},
+  {cat:'pc', kind:'入口', tag:'免费', title:'ONLYOFFICE 免费版', sub:'免费办公套件，Word/Excel/PPT 都能开，比 Office 轻', meta:'国内可访问', url:'https://www.onlyoffice.com/'},
+  {cat:'pc', kind:'入口', tag:'免费', title:'飞书 免费版', sub:'免费团队协作，文档、表格、审批都白用', meta:'国内直连', url:'https://www.feishu.cn/'},
+  {cat:'pc', kind:'入口', tag:'免费', title:'Notion 免费版', sub:'免费做笔记、建资料库，个人版够用', meta:'需梯子', url:'https://www.notion.so/'},
+  {cat:'pc', kind:'入口', tag:'免费', title:'语雀 免费版', sub:'阿里出的文档工具，免费版做知识库够用', meta:'国内直连', url:'https://www.yuque.com/'},
+  {cat:'ai', kind:'入口', tag:'开源免费', title:'ComfyUI', sub:'本地免费跑 AI 画图，节点式操作，不用买会员', meta:'国内可访问', url:'https://github.com/comfyanonymous/ComfyUI'},
+  {cat:'ai', kind:'入口', tag:'开源免费', title:'Stable Diffusion WebUI', sub:'经典本地画图工具，免费无限出图', meta:'国内可访问', url:'https://github.com/AUTOMATIC1111/stable-diffusion-webui'},
+  {cat:'ai', kind:'入口', tag:'开源免费', title:'Open WebUI', sub:'给本地大模型套个好用的网页界面，像用 ChatGPT', meta:'国内可访问', url:'https://github.com/open-webui/open-webui'},
+  {cat:'ai', kind:'入口', tag:'开源免费', title:'Pinokio', sub:'一键装各种本地 AI 工具，不用折腾环境', meta:'需梯子', url:'https://pinokio.computer/'},
+  {cat:'ai', kind:'入口', tag:'开源免费', title:'Jan 本地 AI', sub:'装上就能离线用大模型，对话记录不出本机', meta:'需梯子', url:'https://jan.ai/'},
+  {cat:'study', kind:'入口', tag:'免费', title:'Semantic Scholar', sub:'免费学术搜索，能看引用关系，查论文比百度好使', meta:'需梯子', url:'https://www.semanticscholar.org/'},
+  {cat:'study', kind:'入口', tag:'免费', title:'CORE 开放论文库', sub:'几亿篇免费论文全文，直接下 PDF', meta:'需梯子', url:'https://core.ac.uk/'},
+  {cat:'study', kind:'入口', tag:'免费', title:'DOAJ 开放期刊', sub:'正规免费期刊目录，找免费全文用', meta:'需梯子', url:'https://doaj.org/'},
+  {cat:'study', kind:'入口', tag:'免费', title:'耶鲁公开课', sub:'耶鲁大学官方免费课程，带视频和讲义', meta:'需梯子', url:'https://oyc.yale.edu/'},
+  {cat:'study', kind:'入口', tag:'免费', title:'Exercism', sub:'免费编程练习，有真人导师免费批改代码', meta:'需梯子', url:'https://exercism.org/'},
+  {cat:'study', kind:'入口', tag:'免费额度', title:'Codecademy 免费课', sub:'基础课程免费学，边学边在网页里敲代码', meta:'需梯子', url:'https://www.codecademy.com/'},
+  {cat:'study', kind:'入口', tag:'免费', title:'Class Central', sub:'免费课聚合站，几千门名校免费课按需筛', meta:'需梯子', url:'https://www.classcentral.com/'},
+  {cat:'cad', kind:'入口', tag:'免费', title:'Figma 免费版', sub:'在线做图、做 UI、做海报，免费版三个人协作够用', meta:'国内可访问', url:'https://www.figma.com/'},
+  {cat:'pc', kind:'入口', tag:'免费授权', title:'Microsoft 365 开发者版', sub:'申请开发者沙箱白拿 Office 全套，免费的', meta:'需邮箱+申请', url:'https://developer.microsoft.com/en-us/microsoft-365/dev-program'},
+  {cat:'pc', kind:'入口', tag:'免费授权', title:'Autodesk 教育版', sub:'学生/教师白拿 AutoCAD、Revit 正版一年，免费', meta:'需学生证', url:'https://www.autodesk.com/education/edu-software/overview'},
+  {cat:'soft', kind:'入口', tag:'免费镜像', title:'清华 TUNA 镜像站', sub:'国内下开源软件/系统镜像最快，免费加速', meta:'国内直连', url:'https://mirrors.tuna.tsinghua.edu.cn/'},
+  {cat:'soft', kind:'入口', tag:'免费镜像', title:'阿里云镜像站', sub:'系统、开发环境、开源软件全都有，下载飞快', meta:'国内直连', url:'https://mirrors.aliyun.com/'},
+  {cat:'soft', kind:'入口', tag:'免费镜像', title:'华为云镜像站', sub:'备选加速源，速度不稳时换这个', meta:'国内直连', url:'https://mirrors.huaweicloud.com/'},
+  {cat:'soft', kind:'入口', tag:'免费镜像', title:'中科大镜像站', sub:'老牌镜像站，软件版本全', meta:'国内直连', url:'https://mirrors.ustc.edu.cn/'},
+  {cat:'pc', kind:'入口', tag:'开源免费', title:'Umi-OCR', sub:'截图/PDF 一键识字，免费开源，断网也能用', meta:'国内可访问', url:'https://github.com/hiroi-sora/Umi-OCR'},
+  {cat:'pc', kind:'入口', tag:'开源免费', title:'Whisper 本地转写', sub:'自己电脑把录音转成文字，免费不限时长', meta:'国内可访问', url:'https://github.com/openai/whisper'},
+  {cat:'pc', kind:'入口', tag:'开源免费', title:'yt-dlp', sub:'免费下视频、下音频，命令行一条搞定', meta:'国内可访问', url:'https://github.com/yt-dlp/yt-dlp'},
+  {cat:'pc', kind:'入口', tag:'开源免费', title:'Real-ESRGAN', sub:'免费把糊图放大变清晰，老照片修复用', meta:'国内可访问', url:'https://github.com/xinntao/Real-ESRGAN'},
+  {cat:'pc', kind:'入口', tag:'开源免费', title:'Motrix', sub:'免费下载器，界面清爽，BT/磁力/直链都行', meta:'国内可访问', url:'https://motrix.app/'},
+  {cat:'pc', kind:'入口', tag:'开源免费', title:'FreeTube', sub:'免费看 YouTube，无广告不用登录', meta:'需梯子', url:'https://freetubeapp.io/'},
+  {cat:'pc', kind:'入口', tag:'开源免费', title:'KeePassXC', sub:'开源密码库，密码全存本地，不上云', meta:'国内可访问', url:'https://keepassxc.org/'},
+  {cat:'pc', kind:'入口', tag:'开源免费', title:'Signal 加密聊天', sub:'完全免费开源，聊天端到端加密无广告', meta:'需梯子', url:'https://signal.org/'},
+  {cat:'pc', kind:'入口', tag:'开源免费', title:'Thunderbird 邮件', sub:'开源邮件客户端，多账号一起收，免费', meta:'国内可访问', url:'https://www.thunderbird.net/'},
+  {cat:'pc', kind:'入口', tag:'免费', title:'沉浸式翻译', sub:'免费浏览器插件，看英文网页自动出中文对照', meta:'国内可访问', url:'https://immersivetranslate.com/'},
+  {cat:'ai', kind:'入口', tag:'免费', title:'海螺 AI', sub:'MiniMax 的 AI，免费版能写能聊能配音', meta:'国内直连', url:'https://hailuoai.com/'},
+  {cat:'ai', kind:'入口', tag:'免费', title:'纳米 AI 搜索', sub:'360 的 AI 搜索，免费，查资料带出处', meta:'国内直连', url:'https://n.cn/'},
+  {cat:'soft', kind:'入口', tag:'免费', title:'SourceForge 开源库', sub:'几十万个开源项目，软件、驱动、工具全免费下', meta:'国内可访问', url:'https://sourceforge.net/'},
+  {cat:'soft', kind:'入口', tag:'免费', title:'FossHub 免费软件', sub:'只收开源和免费软件，没有捆绑安装包', meta:'国内可访问', url:'https://www.fosshub.com/'},
+  {cat:'asset', kind:'入口', tag:'免费', title:'SVG Repo', sub:'30 万+ 免费 SVG 图标和插画，改颜色直接用', meta:'国内可访问', url:'https://www.svgrepo.com/'},
+  {cat:'asset', kind:'入口', tag:'免费', title:'Public Domain Vectors', sub:'公版矢量图，随便改随便商用', meta:'需梯子', url:'https://publicdomainvectors.org/'},
+  {cat:'asset', kind:'入口', tag:'免费', title:'Wallhaven 免费壁纸', sub:'高清壁纸随手下，手机电脑都有', meta:'需梯子', url:'https://wallhaven.cc/'},
+  {cat:'asset', kind:'入口', tag:'免费', title:'100font 免费商用字体', sub:'专门汇总可商用免费字体，装之前先看授权', meta:'国内可访问', url:'https://www.100font.com/'},
+  {cat:'asset', kind:'入口', tag:'免费', title:'Chosic 免费音乐', sub:'按心情和风格挑 BGM，免费可商用', meta:'需梯子', url:'https://www.chosic.com/'},
+  {cat:'asset', kind:'入口', tag:'免费', title:'Bensound 免费音乐', sub:'免版税配乐，短视频和宣传片用', meta:'需梯子', url:'https://www.bensound.com/'},
+  {cat:'asset', kind:'入口', tag:'免费', title:'IMSLP 免费乐谱', sub:'几十万份公版乐谱免费下，学琴、排练都用得上', meta:'国内可访问', url:'https://imslp.org/'},
+  {cat:'study', kind:'入口', tag:'免费', title:'国家统计局数据', sub:'官方免费查经济、人口、收入数据，写方案引用最权威', meta:'国内直连', url:'https://data.stats.gov.cn/'},
+  {cat:'asset', kind:'入口', tag:'免费', title:'MuseScore 免费乐谱', sub:'海量乐谱在线看，公版的可免费下', meta:'国内可访问', url:'https://musescore.com/'},
+  {cat:'pc', kind:'入口', tag:'开源免费', title:'Darktable', sub:'免费修 RAW 照片，等于开源版 Lightroom，调色不花钱', meta:'国内可访问', url:'https://www.darktable.org/'},
+  {cat:'pc', kind:'入口', tag:'开源免费', title:'rclone', sub:'把网盘挂成本地硬盘，备份、搬家全免费', meta:'国内可访问', url:'https://rclone.org/'},
+  {cat:'pc', kind:'入口', tag:'开源免费', title:'PDFgear', sub:'免费 PDF 阅读+编辑+转换，不收费不限页数', meta:'国内可访问', url:'https://www.pdfgear.com/'},
+  {cat:'pc', kind:'入口', tag:'开源免费', title:'Calibre 电子书管家', sub:'免费管理上万本电子书，转格式、传 Kindle 都行', meta:'国内可访问', url:'https://calibre-ebook.com/'},
+  {cat:'pc', kind:'入口', tag:'开源免费', title:'Logseq 大纲笔记', sub:'免费开源的双链笔记，适合记工地台账和流程', meta:'国内可访问', url:'https://logseq.com/'},
+  {cat:'pc', kind:'入口', tag:'开源免费', title:'Koodo Reader', sub:'免费开源电子书阅读器，epub/pdf/mobi 都支持', meta:'国内可访问', url:'https://github.com/koodo-reader/koodo-reader'},
+  {cat:'pc', kind:'入口', tag:'开源免费', title:'Stirling PDF', sub:'本地跑的全能 PDF 工具，合并拆分加水印，数据不出门', meta:'国内可访问', url:'https://github.com/Stirling-Tools/Stirling-PDF'},
+  {cat:'pc', kind:'入口', tag:'开源自建', title:'Nextcloud', sub:'自己搭私有网盘，像用百度网盘但空间自己定、不花钱', meta:'国内可访问', url:'https://nextcloud.com/'},
+  {cat:'pc', kind:'入口', tag:'开源自建', title:'Metabase', sub:'把表格数据变成看板，免费开源，比 Excel 好看', meta:'国内可访问', url:'https://www.metabase.com/'},
+  {cat:'pc', kind:'入口', tag:'开源自建', title:'Windmill', sub:'免费开源自动化平台，替代 n8n/Zapier 的付费部分', meta:'国内可访问', url:'https://www.windmill.dev/'},
+  {cat:'pc', kind:'入口', tag:'开源自建', title:'Jellyfin 私人影院', sub:'自己电脑/云主机搭影视库，免费看自己的片，不用会员', meta:'国内可访问', url:'https://jellyfin.org/'},
+  {cat:'pc', kind:'入口', tag:'开源自建', title:'Navidrome 音乐库', sub:'自己搭私有音乐库，手机随时听自己的歌', meta:'国内可访问', url:'https://www.navidrome.org/'},
+  {cat:'pc', kind:'入口', tag:'开源自建', title:'Gitea 私有仓库', sub:'免费自建代码仓库，像私有 GitHub，50M 小内存也能跑', meta:'国内可访问', url:'https://about.gitea.com/'},
+  {cat:'pc', kind:'入口', tag:'开源自建', title:'Vaultwarden', sub:'自建密码库，等于私有版 Bitwarden，密码不存别人服务器', meta:'国内可访问', url:'https://github.com/dani-garcia/vaultwarden'},
+  {cat:'pc', kind:'入口', tag:'开源自建', title:'Paperless-ngx', sub:'票据合同拍照自动归档，搜啥出啥，报税查账省一半时间', meta:'国内可访问', url:'https://github.com/paperless-ngx/paperless-ngx'},
+  {cat:'pc', kind:'入口', tag:'开源自建', title:'PhotoPrism', sub:'自建照片库，自动识别人脸和地点，替代网盘相册', meta:'国内可访问', url:'https://photoprism.app/'},
+  {cat:'pc', kind:'入口', tag:'开源自建', title:'AdGuard Home', sub:'全家设备一次去广告，免费开源，装在路由器上更彻底', meta:'国内可访问', url:'https://adguard.com/adguard-home.html'},
+  {cat:'pc', kind:'入口', tag:'开源自建', title:'Pi-hole', sub:'树莓派或旧电脑搭 DNS，全屋广告和追踪全挡', meta:'需梯子', url:'https://pi-hole.net/'},
+  {cat:'android', kind:'入口', tag:'开源免费', title:'K-9 Mail', sub:'开源邮件客户端，多账号一起收，无广告', meta:'国内可访问', url:'https://f-droid.org/packages/com.fsck.k9/'},
+  {cat:'android', kind:'入口', tag:'开源免费', title:'Gadgetbridge', sub:'国产手环手表不装官方 App 也能用，数据不出手机', meta:'国内可访问', url:'https://gadgetbridge.org/'},
+  {cat:'media', kind:'入口', tag:'免费', title:'识典古籍', sub:'字节做的免费古籍平台，原图+译文对照，不收费', meta:'国内直连', url:'https://www.shidianguji.com/'},
+  {cat:'media', kind:'入口', tag:'免费', title:'故宫数字文物库', sub:'故宫官方，十万件文物高清图免费看、免费下', meta:'国内直连', url:'https://digicol.dpm.org.cn/'},
+  {cat:'media', kind:'入口', tag:'免费', title:'中国科普博览', sub:'中科院官方科普站，免费看实验、天文、健康科普', meta:'国内直连', url:'https://www.kepu.net.cn/'},
+  {cat:'asset', kind:'入口', tag:'免费', title:'Sarasa Gothic 字体', sub:'更纱黑体，中英等宽，写代码、做表格不挤字', meta:'国内可访问', url:'https://github.com/be5invis/Sarasa-Gothic'},
+  {cat:'asset', kind:'入口', tag:'免费', title:'Iconify 图标库', sub:'二十多万图标一个网站搜完，SVG 直接复制', meta:'国内可访问', url:'https://iconify.design/'},
+  {cat:'pc', kind:'入口', tag:'开源免费', title:'Syncthing 同步盘', sub:'两台电脑/手机之间直接同步文件，不经过任何服务器，永久免费', meta:'国内可访问', url:'https://syncthing.net/'},
+  {cat:'pc', kind:'入口', tag:'开源自建', title:'Immich 照片备份', sub:'自建相册，替代 iCloud/百度网盘相册，免费不限量', meta:'国内可访问', url:'https://github.com/immich-app/immich'},
+  {cat:'study', kind:'入口', tag:'免费', title:'国家法律法规数据库', sub:'全国人大官方，法律条文原文免费查，写合同前先看这个', meta:'国内直连', url:'https://flk.npc.gov.cn/'},
+  {cat:'study', kind:'入口', tag:'免费', title:'全国标准信息公共服务平台', sub:'国标、行标免费查，干工程对执行标准不用买书', meta:'国内直连', url:'https://std.samr.gov.cn/'},
+  {cat:'study', kind:'入口', tag:'免费', title:'国家科技报告服务系统', sub:'官方科技报告免费看，查技术方案有出处', meta:'国内直连', url:'https://www.nstrs.cn/'},
+  {cat:'study', kind:'入口', tag:'免费', title:'Full Stack Open', sub:'赫尔辛基大学免费全栈课，讲得比多数付费课细', meta:'需梯子', url:'https://fullstackopen.com/'},
+  {cat:'game', kind:'入口', tag:'开源免费', title:'OpenTTD', sub:'开源运输经营游戏，永久免费，老电脑也能跑', meta:'国内可访问', url:'https://www.openttd.org/'},
+  {cat:'game', kind:'入口', tag:'开源免费', title:'OpenRA', sub:'开源红警，经典 RTS 免费玩，还能联机', meta:'国内可访问', url:'https://www.openra.net/'},
+  {cat:'game', kind:'入口', tag:'开源免费', title:'SuperTuxKart', sub:'开源赛车游戏，免费、能多人对战，孩子也能玩', meta:'需梯子', url:'https://supertuxkart.net/'},
+  {cat:'game', kind:'入口', tag:'开源免费', title:'0 A.D.', sub:'开源即时战略，画质不错，完全免费', meta:'需梯子', url:'https://www.0ad.org/'},
+  {cat:'media', kind:'入口', tag:'免费', title:'HathiTrust 公版书库', sub:'上千万册公版书全文免费看，学术引用能直接查', meta:'需梯子', url:'https://www.hathitrust.org/'},
+  {cat:'svc', kind:'入口', tag:'免费', title:'Jitsi Meet 免费会议', sub:'打开网页就能开视频会，不限时长不限人数，不要会员', meta:'国内可访问', url:'https://meet.jit.si/'},
+  {cat:'svc', kind:'入口', tag:'开源免费', title:'Element 加密聊天', sub:'开源聊天工具，自建自己人用，群聊文件都能加密', meta:'国内可访问', url:'https://element.io/'},
+  {cat:'pc', kind:'入口', tag:'开源免费', title:'Firefox 浏览器', sub:'开源浏览器，隐私保护好，插件生态全', meta:'国内直连', url:'https://www.mozilla.org/zh-CN/firefox/'},
+  {cat:'pc', kind:'入口', tag:'开源免费', title:'KDE Connect', sub:'手机和电脑互相传文件、共享通知，不用数据线', meta:'国内可访问', url:'https://kdeconnect.kde.org/'},
+  {cat:'pc', kind:'入口', tag:'开源免费', title:'mpv 播放器', sub:'极轻极强播放器，4K 也不卡，命令行和图形版都有', meta:'国内可访问', url:'https://mpv.io/'},
+  {cat:'pc', kind:'入口', tag:'开源免费', title:'Strawberry 音乐播放器', sub:'开源本地音乐播放器，管理几千首歌不卡', meta:'国内可访问', url:'https://www.strawberrymusicplayer.org/'},
+  {cat:'file', kind:'入口', tag:'开源免费', title:'Croc 免费传文件', sub:'两台电脑一条命令互传大文件，端到端加密，不占网盘', meta:'国内可访问', url:'https://github.com/schollz/croc'},
+  {cat:'tool', kind:'入口', tag:'免费', title:'tldraw 免费白板', sub:'打开就画，画接线图、户型草图很顺手，能导出图片', meta:'国内可访问', url:'https://tldraw.com/'},
+  {cat:'asset', kind:'入口', tag:'免费', title:'OpenStreetMap 地图数据', sub:'全球免费开源地图，做地图配图、查坐标都能用', meta:'国内可访问', url:'https://www.openstreetmap.org/'},
+  {cat:'media', kind:'入口', tag:'免费', title:'中国非物质文化遗产网', sub:'官方免费看非遗项目、传承人和记录片', meta:'国内直连', url:'https://www.ihchina.cn/'},
+  {cat:'study', kind:'入口', tag:'免费', title:'斯坦福哲学百科', sub:'全球最权威的免费哲学百科，查概念一句话讲清', meta:'需梯子', url:'https://plato.stanford.edu/'},
+  {cat:'media', kind:'入口', tag:'免费', title:'Radio Garden', sub:'拖动地球听全球免费电台，开车、干活时听不花钱', meta:'需梯子', url:'https://radio.garden/'},
+  {cat:'tool', kind:'入口', tag:'免费', title:'Falstad 电路仿真', sub:'在线搭电路看电流电压，接线前先在这儿试，手机也能开', meta:'国内可访问', url:'https://www.falstad.com/circuit/'},
+  {cat:'cad', kind:'入口', tag:'开源免费', title:'Fritzing 接线图', sub:'画接线图、面包板图最直观，开源免费，出图给客户看', meta:'国内可访问', url:'https://fritzing.org/'},
+  {cat:'pc', kind:'入口', tag:'开源免费', title:'KiCad 电路设计', sub:'开源 PCB 设计软件，画强电弱电原理图、出板子都能用', meta:'国内可访问', url:'https://www.kicad.org/'},
+  {cat:'study', kind:'入口', tag:'免费', title:'PhET 免费仿真实验', sub:'科罗拉多大学的免费物理电路实验，讲解原理给客户看很直观', meta:'国内可访问', url:'https://phet.colorado.edu/zh_CN/'},
+  {cat:'study', kind:'入口', tag:'免费', title:'团体标准信息平台', sub:'全国团体标准免费查全文，地方施工要求常在这', meta:'国内直连', url:'https://www.ttbz.org.cn/'},
+  {cat:'study', kind:'入口', tag:'免费', title:'地方标准信息服务平台', sub:'各省地标免费查，杨凌、咸阳的施工要求都能搜', meta:'国内直连', url:'https://dbba.sacinfo.org.cn/'},
+  {cat:'tool', kind:'入口', tag:'免费', title:'VirusTotal 免费查毒', sub:'把下载的文件丢进去，几十家杀毒一起查，免费', meta:'需梯子', url:'https://www.virustotal.com/'},
+  {cat:'tool', kind:'入口', tag:'免费', title:'Have I Been Pwned', sub:'免费查自己手机号/邮箱有没有被泄露，改密码前先查', meta:'需梯子', url:'https://haveibeenpwned.com/'},
+  {cat:'study', kind:'入口', tag:'免费', title:'LibreTexts 免费教材', sub:'几千本大学教材免费在线看，电学、力学都有中文版', meta:'需梯子', url:'https://libretexts.org/'},
+  {cat:'study', kind:'入口', tag:'免费', title:'Wikiversity 免费课程', sub:'维基的免费课程和教学材料，各学科都能找', meta:'需梯子', url:'https://www.wikiversity.org/'},
+  {cat:'pc', kind:'入口', tag:'免费', title:'HWiNFO 硬件检测', sub:'免费看电脑全部硬件参数、温度，买二手电脑先跑它', meta:'国内可访问', url:'https://www.hwinfo.com/'},
+  {cat:'pc', kind:'入口', tag:'免费', title:'GPU-Z 显卡检测', sub:'免费查显卡真假、显存、温度，矿卡一眼看穿', meta:'国内可访问', url:'https://www.techpowerup.com/gpuz/'},
+  {cat:'pc', kind:'入口', tag:'开源免费', title:'WinDirStat 空间分析', sub:'扫一遍看清哪个文件夹吃硬盘，C 盘红了就用它', meta:'国内可访问', url:'https://windirstat.net/'},
+  {cat:'pc', kind:'入口', tag:'免费', title:'XnView MP 看图', sub:'免费看图+批量转格式，一次处理几百张图不卡', meta:'国内可访问', url:'https://www.xnview.com/en/xnviewmp/'},
+  {cat:'pc', kind:'入口', tag:'免费', title:'FastStone 看图', sub:'免费看图神器，自带截图和简单修图', meta:'国内可访问', url:'https://www.faststone.org/'},
+  {cat:'pc', kind:'入口', tag:'开源免费', title:'Freeplane 思维导图', sub:'开源免费思维导图，整理思路、写方案用', meta:'国内可访问', url:'https://www.freeplane.org/'},
+  {cat:'pc', kind:'入口', tag:'开源免费', title:'BleachBit 深度清理', sub:'开源清理工具，比各种管家干净、不弹广告', meta:'国内可访问', url:'https://www.bleachbit.org/'},
+  {cat:'pc', kind:'入口', tag:'免费', title:'Revo Uninstaller 免费版', sub:'卸载软件连注册表残留一起清，免费版够用', meta:'国内可访问', url:'https://www.revouninstaller.com/'},
+  {cat:'study', kind:'入口', tag:'免费', title:'Open Culture 免费资源库', sub:'把免费电子书、课程、电影、语言学习全聚合在一页', meta:'需梯子', url:'https://www.openculture.com/'},
+  {cat:'media', kind:'入口', tag:'免费', title:'Mixcloud 免费听', sub:'免费听 DJ 混音、播客，干活时放着不花钱', meta:'需梯子', url:'https://www.mixcloud.com/'},
+  {cat:'media', kind:'入口', tag:'免费', title:'Radio Browser 全球电台', sub:'免费开源电台目录，几万个频道随便听', meta:'国内可访问', url:'https://www.radio-browser.info/'},
+  {cat:'net', kind:'入口', tag:'免费', title:'Koofr 免费 10G', sub:'国外免费网盘 10G，支持对接其他云盘', meta:'需梯子', url:'https://koofr.eu/'},{cat:'ai', kind:'入口', tag:'国内直连', title:'火山方舟', sub:'豆包系列模型的 API 平台，注册送试用额度', meta:'需实名', url:'https://www.volcengine.com/product/ark'},
+  {cat:'soft', kind:'入口', tag:'直达', title:'Snapfiles', sub:'免费软件为主，少量限时试用版', meta:'需梯子', url:'https://www.snapfiles.com/'},
+  {cat:'sns', kind:'入口', tag:'搜索', title:'小红书 · 搜「免费领」', sub:'线报最多的地方，试用、小样、赠品都在这', meta:'国内直连', url:'https://www.xiaohongshu.com/search_result?keyword=免费领'},
+  {cat:'sns', kind:'入口', tag:'搜索', title:'抖音 · 搜「薅羊毛」', sub:'实时线报，抢券和试用消息快', meta:'国内直连', url:'https://www.douyin.com/search/薅羊毛'},];
+
+/* >>>DEAD_START（每日由 check_links.py 重写，不要手改） */
+var DEAD = {};
+var DEAD_DATE = "2026-12-19";
+/* >>>DEAD_END */
+var DATA = DAILY.concat(LINKS);
+
+var CATS = [
+  {id:'all', label:'全部', sub:'只收免费白嫖 · 今日新内容每小时更新'},
+  {id:'game', label:'游戏', sub:'本周能白拿的游戏，点开就能领'},
+  {id:'deal', label:'羊毛', sub:'线报、返利、比价、红包，天天有新的'},
+  {id:'soft', label:'软件', sub:'限免、免费版、开源免费'},
+  {id:'ai', label:'AI 额度', sub:'免费模型、免费额度、免费算力'},
+  {id:'cloud', label:'云主机', sub:'免费云服务器、免费数据库、免费部署'},
+  {id:'android', label:'安卓', sub:'开源商店、免费 APK、开源 App'},
+  {id:'study', label:'学习', sub:'免费课程、免费电子书、免费题库'},
+  {id:'asset', label:'素材', sub:'免费可商用图片、图标、字体、音效'},
+  {id:'alt', label:'替代品', sub:'付费软件的免费开源替代'},
+  {id:'media', label:'影音书', sub:'合法免费的电影、音乐、电子书'},
+  {id:'data', label:'话费流量', sub:'8元保号、0元领卡、积分兑话费'},
+  {id:'video', label:'拍视频', sub:'免费剪辑、修图、做海报、转字幕'},
+  {id:'file', label:'传文件', sub:'免费大文件传输和图床'},
+  {id:'pc', label:'电脑软件', sub:'免费开源电脑软件，装机必装'},
+  {id:'cad', label:'画图设计', sub:'免费 CAD、户型、接线图'},
+  {id:'health', label:'健康就医', sub:'免费查药、免费科普'},
+  {id:'kid', label:'孩子学习', sub:'官方免费课、免费故事和绘本'},
+  {id:'try', label:'领实物', sub:'免费试用、众测、种果树换实物'},
+  {id:'mp', label:'公众号', sub:'微信里的线报号，搜关键词关注'},
+  {id:'sns', label:'自媒体', sub:'各平台薅羊毛关键词搜索'},
+  {id:'ccert', label:'免费证书', sub:'学完给证书的免费课'},
+  {id:'tool', label:'在线工具', sub:'不装软件的免费网页工具'},
+  {id:'acct', label:'免费账号', sub:'免费邮箱、域名、SSL'},
+  {id:'net', label:'免费网盘', sub:'白送几十 G 空间'},
+  {id:'svc', label:'免费服务', sub:'免费体检、免费培训、免费法律咨询'},
+  {id:'auto', label:'自动化', sub:'免费自动化工具，自己搭签到推送'},
+  {id:'oss', label:'新开源', sub:'今天上架的开源项目，附直连下载'},
+  {id:'news',    label:'资讯',     sub:'今天值得看的几条 + 常刷站点'}
+];
+var TAGCLS = {acct:'t-acct', ccert:'t-ccert', game:'t-game', pc:'t-pc', alt:'t-alt', auto:'t-auto', ai:'t-ai', net:'t-net', asset:'t-asset', sns:'t-sns', health:'t-health', mp:'t-mp', try:'t-try', soft:'t-soft', cad:'t-cad', deal:'t-deal', study:'t-study', android:'t-android', kid:'t-kid', file:'t-file', cloud:'t-cloud', data:'t-data', tool:'t-tool', video:'t-video', svc:'t-svc', media:'t-media', oss:'t-oss', news:'t-news'};
+var current = 'today';
+try{
+  var saved = localStorage.getItem('fl_cat');
+  if(saved) current = saved;
+}catch(e){}
+
+function count(id){
+  var ALL = (id === 'fav') ? favData() : (id === 'today' ? todayData() : rawData());
+  if(id === 'all') return ALL.length;
+  var n = 0, i;
+  for(i = 0; i < ALL.length; i++){ if(ALL[i].cat === id) n++; }
+  return n;
+}
+
+function renderChips(){
+  var box = document.getElementById('chips'), html = '', i, c, on;
+  on = (current === 'today') ? ' on' : '';
+  html += '<div class="chip' + on + '" data-cat="today"><span>今日</span><em>' + todayData().length + '</em></div>';
+  on = (current === 'fav') ? ' on' : '';
+  html += '<div class="chip' + on + '" data-cat="fav"><span>收藏</span><em>' + favData().length + '</em></div>';
+  for(i = 0; i < CATS.length; i++){
+    c = CATS[i];
+    on = (c.id === current) ? ' on' : '';
+    html += '<div class="chip' + on + '" data-cat="' + c.id + '"><span>' + c.label + '</span><em>' + count(c.id) + '</em></div>';
+  }
+  box.innerHTML = html;
+}
+
+var q = '', onlyDirect = false, hideDead = true, onlyReal = false, srcFilter = '';
+function srcHit(d){
+  if(!srcFilter) return true;
+  var s = String(d.title) + ' ' + String(d.sub) + ' ' + String(d.meta) + ' ' + String(d.tag);
+  if(srcFilter === 'GitHub') return d.cat === 'oss';
+  if(srcFilter === '喜加一') return String(d.tag) === '喜加一';
+  if(srcFilter === 'Epic') return /Epic/i.test(s);
+  if(srcFilter === '游戏') return d.cat === 'game' || String(d.tag) === '喜加一';
+  return s.indexOf(srcFilter) >= 0;
+}
+var NOT_REAL = /额度|免费版|免费积分|免费镜像|消费|刷卡|满减|试用版|部分/;
+
+function match(d){
+  if(current === 'fav'){ if(!favHas(d.url)) return false; }
+  else if(current === 'today'){ if(d.kind !== '今日') return false; }
+  else if(current !== 'all' && d.cat !== current) return false;
+  if(srcFilter && !srcHit(d)) return false;
+  if(onlyDirect && String(d.meta).indexOf('梯子') >= 0) return false;
+  if(q){
+    var s = (d.title + ' ' + d.sub + ' ' + d.meta + ' ' + d.tag).toLowerCase();
+    if(s.indexOf(q) < 0) return false;
+  }
+  return true;
+}
+
+var PAGE = 40, shownLimit = 40;
+
+
+var CHECK = ['GamerPower 全平台喜加一','Steam 限时免费专区','SteamDB 免费包雷达','GOG 免费游戏','itch.io 免费游戏','TapTap 免费榜','Epic 免费游戏专区','4399 小游戏','福利吧 fuliba'];
+function ckKey(){ var d = new Date(); return 'fl_ck_' + d.getFullYear() + ('0'+(d.getMonth()+1)).slice(-2) + ('0'+d.getDate()).slice(-2); }
+function ckGet(){ try{ return JSON.parse(localStorage.getItem(ckKey())||'{}'); }catch(e){ return {}; } }
+function ckSet(o){ try{ localStorage.setItem(ckKey(), JSON.stringify(o)); }catch(e){} }
+function ckList(){
+  var ALL = rawData(), out = [], i, j;
+  for(i = 0; i < CHECK.length; i++){
+    for(j = 0; j < ALL.length; j++){ if(ALL[j].title === CHECK[i]){ out.push(ALL[j]); break; } }
+  }
+  return out;
+}
+function renderCheck(){
+  var items = ckList(), got = ckGet(), html = '', i, d, on, done = 0;
+  for(i = 0; i < items.length; i++){
+    d = items[i]; on = !!got[d.url]; if(on) done++;
+    html += '<div class="ck-row' + (on ? ' on' : '') + '" data-ck="' + d.url + '">'
+      + '<span class="ck-dot">' + (on ? '✓' : '') + '</span>'
+      + '<span class="ck-t">' + d.title.replace(/ · /g,'·') + '</span>'
+      + '<a class="ck-a" href="' + d.url + '" target="_blank" rel="noopener">去领</a></div>';
+  }
+  if(!items.length) return '';
+  var pct = Math.round(done / items.length * 100);
+  return '<div class="ck" id="ckBox"><div class="ck-h" id="ckHead"><span>今日打卡 · 已领 ' + done + '/' + items.length + '</span>'
+    + '<em>点一行就打勾 ▾</em></div><div class="ck-bar"><i style="width:' + pct + '%"></i></div>'
+    + '<div class="ck-body">' + html + '</div></div>';
+}
+
+
+function renderSrcx(){
+  if(!window.SRCSTAT || !SRCSTAT.length) return '';
+  var on = 0, i, s, g = '', tot = 0;
+  for(i = 0; i < SRCSTAT.length; i++){
+    s = SRCSTAT[i];
+    if(s.n > 0) on++;
+    tot += s.n;
+    var k = s.c === 'oss' ? 'GitHub' : (s.s.indexOf('GamerPower') === 0 ? '喜加一' : (s.s.indexOf('Epic') === 0 ? 'Epic' : s.s));
+    g += '<button class="sc' + (s.n ? '' : ' off') + (srcFilter === k ? ' on' : '') + '" data-k="' + k.replace(/"/g,'') + '" data-s="' + s.s.replace(/"/g,'') + '">'
+      + s.s + (s.n ? ' <b>' + s.n + '</b>' : ' <b>无更新</b>') + '</button>';
+  }
+  return '<div class="srcx" id="srcx"><div class="srcx-h"><span>今日各源动态 · ' + on + '/' + SRCSTAT.length
+    + ' 个源有更新，共 ' + tot + ' 条</span><em>点一下只看这个源 ▾</em></div><div class="srcx-g">' + g + '</div></div>';
+}
+
+function isDead(d){ return !!(DEAD && DEAD[d.url]); }
+function renderList(keepLimit){
+  var box = document.getElementById('list'), html = '', i, d, cls, shown = 0;
+  var ALL = dataAll(), matched = [], deadN = 0, deadOn = 0;
+  if(!keepLimit) shownLimit = PAGE;
+  for(i = 0; i < ALL.length; i++){
+    d = ALL[i];
+    if(!match(d)) continue;
+    if(onlyReal && NOT_REAL.test(String(d.sub) + String(d.meta) + String(d.tag))) continue;
+    if(hideDead && isDead(d)){ deadN++; continue; }
+    if(isDead(d)) deadOn++;
+    matched.push(d);
+  }
+  var GRP = {game:'能白拿的游戏', oss:'今天新上架的开源项目', news:'免费资讯'}, lastGrp = '';
+  for(i = 0; i < matched.length && i < shownLimit; i++){
+    d = matched[i];
+    shown++;
+    if(current === 'today' && GRP[d.cat] && GRP[d.cat] !== lastGrp){
+      lastGrp = GRP[d.cat];
+      html += '<div class="grp"><b>▍</b>' + GRP[d.cat] + '</div>';
+    }
+    cls = TAGCLS[d.cat] || 't-deal';
+    html += '<div class="card' + (isDead(d) ? ' dead' : '') + '" data-u="' + (d.kind === '今日' ? '' : d.url) + '">'
+      + '<button class="star' + (favHas(d.url) ? ' on' : '') + '" data-f="' + d.url + '">' + (favHas(d.url) ? '★' : '☆') + '</button>'
+      + '<span class="tag ' + cls + '">' + d.tag + '</span>'
+      + '<span class="name">' + d.title + '</span>' + (isDead(d) ? '<span class="deadflag">⚠ 可能打不开</span>' : '')
+      + '<span class="sub">' + d.sub + '</span>'
+      + '<div class="foot"><span class="meta">' + d.meta + '</span>'
+      + '<a class="go" href="' + d.url + '" target="_blank" rel="noopener">' + (d.kind === '今日' ? '去看看' : '直达') + '</a></div>'
+      + '</div>';
+  }
+  var ckh = '';
+  if(current === 'today' && !q) ckh = renderSrcx() + renderCheck();
+  box.innerHTML = ckh + html;
+  var more = document.getElementById('moreBtn');
+  if(more){
+    more.hidden = !(matched.length > shown);
+    if(!more.hidden) more.textContent = '展开更多（还有 ' + (matched.length - shown) + ' 条）';
+  }
+  document.getElementById('empty').style.display = shown ? 'none' : 'block';
+  var hit = document.getElementById('hit');
+  if(hit){
+    hit.textContent = (q || onlyDirect || current !== 'all' || srcFilter)
+      ? ('筛出 ' + matched.length + ' 条 · 已显示 ' + shown + (onlyDirect ? ' · 去掉了需梯子的' : '') + (onlyReal ? ' · 只留永久免费' : '') + (srcFilter ? (' · 只看「' + srcFilter + '」') : '') + (deadN ? (' · 已隐藏 ' + deadN + ' 条失效') : ''))
+      : (deadN ? ('已隐藏 ' + deadN + ' 条打不开的，点「隐藏失效」可以看') : '');
+  }
+}
+
+document.getElementById('list').addEventListener('click', function(e){
+  var row = e.target.closest('.ck-row');
+  if(!row) return;
+  if(e.target.closest('.ck-a')) return;
+  e.preventDefault();
+  var u = row.getAttribute('data-ck'), o = ckGet();
+  if(o[u]) delete o[u]; else o[u] = 1;
+  ckSet(o);
+  renderList(true);
+});
+
+document.getElementById('list').addEventListener('click', function(e){
+  var sc = e.target.closest('.sc');
+  if(!sc) return;
+  var key = sc.getAttribute('data-k') || sc.getAttribute('data-s');
+  srcFilter = (srcFilter === key) ? '' : key;
+  q = ''; var inp = document.getElementById('q'); if(inp) inp.value = '';
+  shownLimit = PAGE; renderChips && renderChips(); renderList();
+});
+
+document.getElementById('chips').addEventListener('click', function(e){
+  var el = e.target.closest('.chip');
+  if(!el) return;
+  current = el.getAttribute('data-cat');
+  try{ localStorage.setItem('fl_cat', current); }catch(e){}
+  var sub = '今日新抓的内容，每小时更新一次', i;
+  if(current === 'fav') sub = '你自己点星标过的';
+  else { sub = CATS[0].sub; for(i = 0; i < CATS.length; i++){ if(CATS[i].id === current) sub = CATS[i].sub; } }
+  document.getElementById('hSub').textContent = sub;
+  renderChips();
+  renderList();
+  window.scrollTo({top:0, behavior:'smooth'});
+});
+
+document.getElementById('q').addEventListener('input', function(){
+  q = this.value.trim().toLowerCase();
+  renderList();
+});
+document.getElementById('realBtn').addEventListener('click', function(){
+  onlyReal = !onlyReal;
+  this.classList.toggle('on', onlyReal);
+  renderList();
+  window.scrollTo({top:0, behavior:'smooth'});
+});
+document.getElementById('deadBtn').addEventListener('click', function(){
+  hideDead = !hideDead;
+  this.classList.toggle('on', hideDead);
+  renderList();
+  window.scrollTo({top:0, behavior:'smooth'});
+});
+document.getElementById('only').addEventListener('click', function(){
+  onlyDirect = !onlyDirect;
+  this.classList.toggle('on', onlyDirect);
+  renderList();
+});
+
+document.getElementById('moreBtn').addEventListener('click', function(){
+  shownLimit += PAGE;
+  renderList(true);
+});
+document.getElementById('tipHead').addEventListener('click', function(){
+  var b = document.getElementById('tipBox');
+  b.classList.toggle('collapsed');
+  this.innerHTML = b.classList.contains('collapsed')
+    ? '<b>怎么看这个页面（点开看说明）</b> ▾'
+    : '<b>怎么看这个页面</b> ▴';
+});
+var UI_KEY = 'fl_ui_v1';
+function uiSave(){ try{ localStorage.setItem(UI_KEY, JSON.stringify({dark: document.body.classList.contains('dark'), big: document.body.classList.contains('big')})); }catch(e){} }
+(function(){
+  var o = null;
+  try{ o = JSON.parse(localStorage.getItem(UI_KEY) || 'null'); }catch(e){}
+  if(o && o.dark) document.body.classList.add('dark');
+  if(o && o.big) document.body.classList.add('big');
+})();
+document.getElementById('darkBtn').addEventListener('click', function(){
+  document.body.classList.toggle('dark');
+  this.textContent = document.body.classList.contains('dark') ? '☀' : '☾';
+  uiSave();
+});
+document.getElementById('bigBtn').addEventListener('click', function(){
+  document.body.classList.toggle('big');
+  this.classList.toggle('on', document.body.classList.contains('big'));
+  uiSave();
+});
+document.getElementById('shareBtn').addEventListener('click', function(){
+  var url = location.href.split('#')[0];
+  if(navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(url).then(function(){ alert('链接已复制，粘贴发出去就行'); },
+      function(){ prompt('长按复制这个链接：', url); });
+  }else{ prompt('长按复制这个链接：', url); }
+});
+document.getElementById('admEntry').addEventListener('click', admOpen);
+document.getElementById('adClose').addEventListener('click', admClose);
+document.getElementById('adAdd').addEventListener('click', admAdd);
+document.getElementById('adCopy').addEventListener('click', function(){
+  var t = document.getElementById('adOut');
+  t.select(); t.setSelectionRange(0, 99999);
+  try{ document.execCommand('copy'); alert('已复制，发给我就行'); }catch(e){ alert('长按输入框手动复制'); }
+});
+/* 点星收藏 */
+document.getElementById('list').addEventListener('click', function(e){
+  var b = e.target.closest('.star');
+  if(!b) return;
+  e.preventDefault(); e.stopPropagation();
+  var u = b.getAttribute('data-f'), i = favs.indexOf(u);
+  if(i >= 0) favs.splice(i, 1); else favs.push(u);
+  favSave();
+  renderList();
+  renderChips();
+});
+
+/* 长按某条 = 隐藏它（只在本机生效） */
+(function(){
+  var box = document.getElementById('list'), timer = null, cur = '';
+  function start(e){
+    var el = e.target.closest('.card');
+    if(!el) return;
+    cur = el.getAttribute('data-u') || '';
+    if(!cur) return;
+    timer = setTimeout(function(){
+      if(confirm('隐藏这一条？（只在本机生效，可到管理里恢复）')){
+        if(adm.del.indexOf(cur) < 0) adm.del.push(cur);
+        admSave(); admRefresh();
+      }
+      timer = null;
+    }, 600);
+  }
+  function stop(){ if(timer){ clearTimeout(timer); timer = null; } }
+  box.addEventListener('touchstart', start, {passive:true});
+  box.addEventListener('touchend', stop);
+  box.addEventListener('touchmove', stop);
+  box.addEventListener('mousedown', start);
+  box.addEventListener('mouseup', stop);
+  box.addEventListener('mouseleave', stop);
+})();
+
+document.getElementById('adReset').addEventListener('click', function(){
+  if(!confirm('清空本机所有改动？')) return;
+  adm = {add: [], del: []}; admSave(); admRefresh();
+});
+document.getElementById('adList').addEventListener('click', function(e){
+  var b = e.target.closest('.ad-del');
+  if(!b) return;
+  var i = +b.getAttribute('data-i');
+  if(b.getAttribute('data-t') === 'add') adm.add.splice(i, 1);
+  else adm.del.splice(i, 1);
+  admSave(); admRefresh();
+});
+
+renderChips();
+renderList();
+(function(){
+  var t = todayData(), g = 0, o = 0, n = 0, i;
+  for(i = 0; i < t.length; i++){
+    if(t[i].cat === 'game') g++;
+    else if(t[i].cat === 'oss') o++;
+    else n++;
+  }
+  document.getElementById('hSub').textContent =
+    '今天可白嫖：' + g + ' 款游戏 · ' + o + ' 个新开源 · ' + n + ' 条资讯';
+})();
+(function(){
+  var i, sub = CATS[0].sub;
+  for(i = 0; i < CATS.length; i++){ if(CATS[i].id === current) sub = CATS[i].sub; }
+  document.getElementById('hSub').textContent = sub;
+})();
+
+/* 每小时自动刷新一次，拿到后台刚更新的内容 */
+setInterval(function(){ if(document.visibilityState==='visible') location.reload(); }, 3600000);
+
+try{
+  var _db = document.getElementById('deadBtn');
+  if(_db) _db.classList.toggle('on', hideDead);
+  var _df = document.getElementById('deadFoot');
+  if(_df && DEAD_DATE) _df.textContent = ' · 体检 ' + DEAD_DATE + '：' + (Object.keys(DEAD||{}).length ? (Object.keys(DEAD).length + ' 条异常') : '全部可开');
+}catch(e){}
+</script>
+</body>
+</html>
